@@ -1,0 +1,104 @@
+version = 1
+revision = 5
+requires-python = ">=3.14"
+
+[[package]]
+name = "fearmodule"
+version = "1.0.0"
+source = { editable = "." }
+dependencies = [
+    { name = "kurigram", extra = ["fast"] },
+]
+
+[package.metadata]
+requires-dist = [{ name = "kurigram", extras = ["fast"], specifier = ">=2.2.28" }]
+
+[[package]]
+name = "kuricrypt"
+version = "0.1.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c8/08/8447c19339a6f608d4fea646ff691521df4693d5005d974ce8ecc52606a1/kuricrypt-0.1.2.tar.gz", hash = "sha256:37ac2ae92ae98dfabe57bf3861591f1d428b6a8ad7b7a5e4635c0445c2fea643", size = 12337, upload-time = "2026-11-10T19:51:19.926Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/32/49/b664e997ee3e36a60dcb54ba2f1c91853a2641cfaa407e9f1ca1ab9b5a2d/kuricrypt-0.1.2-cp314-cp314-macosx_10_12_x86_64.whl", hash = "sha256:6ae5fb9cb64dea8cebc1bef135aa87f629ec656fe3a430b9fef77ef16a7ce55d", size = 239326, upload-time = "2026-11-10T19:51:02.031Z" },
+    { url = "https://files.pythonhosted.org/packages/1f/67/905b84c16ebcbbd78c59581284099b343047cf395cca17928d63e8ba783a/kuricrypt-0.1.2-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:70948476a17812c67f0465c63994db67ff4a26fdf163551c79d078b2be31e067", size = 202374, upload-time = "2026-11-10T19:51:03.012Z" },
+    { url = "https://files.pythonhosted.org/packages/bd/d4/b5394b2f431786269362d01be576d37c7e273b881c0f4ece2d29abb27345/kuricrypt-0.1.2-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:d0c089dbb80b4fc534eaaeac6410346b106a734118d72685e26e475e524401ed", size = 236009, upload-time = "2026-11-10T19:51:04.121Z" },
+    { url = "https://files.pythonhosted.org/packages/30/3f/e4a5c8026154d0ba6cd2cfb54fe8a006e67000980e254d614fef467ba738/kuricrypt-0.1.2-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:48fe3f50136201b67b6eb633480ea38100b00afb12dccfb4ae31a33006083429", size = 243717, upload-time = "2026-11-10T19:51:05.272Z" },
+    { url = "https://files.pythonhosted.org/packages/fc/86/53e95cb127b9ec7a9a4fdbd852da95748122505e0067d98a6131aefbfa00/kuricrypt-0.1.2-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:615033a4891431c472ef0f8afde4e01cdafbd3968199ec5df49aee7d2c709d7d", size = 305595, upload-time = "2026-11-10T19:51:06.438Z" },
+    { url = "https://files.pythonhosted.org/packages/42/69/1d911bafac92581344064f85b49ee22e2affd430456f937a6280e50e5b72/kuricrypt-0.1.2-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:570de153e3310f993645c40ed231799c0fadbcb88df6c50673854947fdcf0efb", size = 327316, upload-time = "2026-11-10T19:51:07.559Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/c4/2889a0d4c586b178d3cf18f4f07e482e2cac1a9f241ed78af05b32c0b4d5/kuricrypt-0.1.2-cp314-cp314-win_amd64.whl", hash = "sha256:d8b0f3a9dd31c7b69ae05962340a0cba14faa4bdeb412aff2a4af4c1f59b5659", size = 139028, upload-time = "2026-11-10T19:51:08.643Z" },
+    { url = "https://files.pythonhosted.org/packages/1d/d0/f6f0371a0bec52e4905f32dd37b62e1dff7279a580f431326ce91a35cbc1/kuricrypt-0.1.2-cp314-cp314-win_arm64.whl", hash = "sha256:820ad70efaf198b0f9ea256e161ddb2463661767fe1bbd8f64c9239002dfff3a", size = 125885, upload-time = "2026-11-10T19:51:09.611Z" },
+    { url = "https://files.pythonhosted.org/packages/2c/94/79b85be4a2acbe956950f869c8fb6e3889a5ad8ed63bf901dddf0c866f3e/kuricrypt-0.1.2-cp315-cp315-macosx_10_12_x86_64.whl", hash = "sha256:5144c45eba35ad6c44156164dbcbd431489ba21fa778a55176a100d5cdd0596e", size = 239493, upload-time = "2026-11-10T19:51:10.921Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/33/41679db0fce19851ebe60adbb94673a73957d3de16392b55c4bc55aec673/kuricrypt-0.1.2-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:12632522bdbc6dfb5d676e6aa4e655d4a2f265b011ef43d22c2ec57064e18f81", size = 202615, upload-time = "2026-11-10T19:51:11.989Z" },
+    { url = "https://files.pythonhosted.org/packages/88/dc/bd85b9927cffdf223a48991004c13b030d814f9845767bbc920f83b80255/kuricrypt-0.1.2-cp315-cp315-manylinux_2_28_aarch64.whl", hash = "sha256:fa2d556f2b04a0aa6b489c8352bc013f3f0327d411fc1864505626c265c7d17e", size = 236202, upload-time = "2026-11-10T19:51:13.302Z" },
+    { url = "https://files.pythonhosted.org/packages/b7/ee/5afd03e70d58e997cb3a2434e7a4f4525239748fb1ff934501eddf241cda/kuricrypt-0.1.2-cp315-cp315-manylinux_2_28_x86_64.whl", hash = "sha256:357eae7fc8e32b3c71c53a0d3d17a813be4b77a4048a0417346427aefd961582", size = 243927, upload-time = "2026-11-10T19:51:14.332Z" },
+    { url = "https://files.pythonhosted.org/packages/03/38/dc1543f812ec20acf2eef61a2663c6947094f7d2269fb658a5c4ed346fde/kuricrypt-0.1.2-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:8d437ff77397735e477d4b1e711f753a09b4163a6495a4ad12aa44c741f48f0b", size = 305787, upload-time = "2026-11-10T19:51:15.4Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/1b/34300e78cbe79c937a210652c40dcc49dbe04b82adbb2ad267ad121fe1f3/kuricrypt-0.1.2-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:c2f8b92f4b779caf2263b8386b990df6e8b4487c18f0da8f530a6d42b1df13c9", size = 327534, upload-time = "2026-11-10T19:51:16.724Z" },
+    { url = "https://files.pythonhosted.org/packages/0a/98/fb9beb8a6a4b738dbe5c3aef1248498993ec3f062a48ff9aeccd6d9c1d30/kuricrypt-0.1.2-cp315-cp315-win_amd64.whl", hash = "sha256:45ed15afb9d48a450389af6898c4fa957968ebcd2aa083af28cb5f01bc96b639", size = 139090, upload-time = "2026-11-10T19:51:17.916Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/26/76528b788314e579c8d543c513b2c1dd6f7684a56b234b758c1042ef41bd/kuricrypt-0.1.2-cp315-cp315-win_arm64.whl", hash = "sha256:4f9c0f0abba370ea56034e51c7473eb71f885eb0db76223bae33ac6cde2efcb3", size = 125948, upload-time = "2026-11-10T19:51:18.979Z" },
+]
+
+[[package]]
+name = "kurigram"
+version = "2.2.28"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pyaes" },
+    { name = "python-socks" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/8b/93/966e1ab14e9fbf6917aa8fac96a1d445b39bd1b4f844c7ff5935d22e9308/kurigram-2.2.28.tar.gz", hash = "sha256:d54c839d8d1c944f0df6683cfd1a5d02342eb080c4de96b10ca5cb3e67c1d77a", size = 874976, upload-time = "2026-11-27T21:12:05.468Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f1/19/925034af4dc301795e36f8a9d0a72a65330111b86294bbd729e96c234dd8/kurigram-2.2.28-py3-none-any.whl", hash = "sha256:edc7fbc8ac10a99d48c92bbf3d7f3902504511c94d013933e7c49e5134844719", size = 6601163, upload-time = "2026-11-27T21:12:03.435Z" },
+]
+
+[package.optional-dependencies]
+fast = [
+    { name = "kuricrypt" },
+    { name = "uvloop", marker = "sys_platform == 'darwin' or sys_platform == 'linux'" },
+]
+
+[[package]]
+name = "pyaes"
+version = "1.6.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/44/66/2c17bae31c906613795711fc78045c285048168919ace2220daa372c7d72/pyaes-1.6.1.tar.gz", hash = "sha256:02c1b1405c38d3c370b085fb952dd8bea3fadcee6411ad99f312cc129c536d8f", size = 28536, upload-time = "2017-09-20T21:17:54.23Z" }
+
+[[package]]
+name = "python-socks"
+version = "3.2.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/95/c6/4036f0b1bbcbd2bb863dbc82bc1b48c304553f070cc067cdeb797268af6c/python_socks-3.2.2.tar.gz", hash = "sha256:307cca18f0b464cdc48341578e521832c4878690a6f87b82dfad7bad7474b78f", size = 42017, upload-time = "2026-11-18T14:27:07.352Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/74/8a/992a5afb92ceec69d29b6b04016e5cad1b119cbe9284b2ffbf42cd4a748d/python_socks-3.2.2-py3-none-any.whl", hash = "sha256:e0d464617bc24fb9511cf668ce67ea87efdcfec19d60ac149ad301065058f443", size = 49613, upload-time = "2026-11-18T14:27:06.069Z" },
+]
+
+[[package]]
+name = "uvloop"
+version = "0.23.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/fa/42/02c739ce85fb2ee8d99212c61417da8140c6b87e9d97c430bea520d76044/uvloop-0.23.0.tar.gz", hash = "sha256:28d160f51ab4da3b187063652e643dea6831072add4adc1e6d62afbe73b6be27", size = 2559185, upload-time = "2026-10-01T03:17:04.4Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4e/a4/00e85345871c59c834a23c136c1771205856028ecc8ba940b3951178e59b/uvloop-0.23.0-cp314-cp314-macosx_10_15_universal2.whl", hash = "sha256:b90397a50ad6332ed3e459c648ac20d182cce24a557354363ad85fc9ea4a17cd", size = 1421363, upload-time = "2026-10-01T03:16:02.599Z" },
+    { url = "https://files.pythonhosted.org/packages/d0/a9/e5f0f3cfde30af3ec32eba8ec07bccdba2b5116afbd1ecc53edfeb0a0790/uvloop-0.23.0-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:be53e1d5f83de43dc175c87612ecc128d444b38e5c56cb3f807f5a73d6887476", size = 785177, upload-time = "2026-10-01T03:16:04.018Z" },
+    { url = "https://files.pythonhosted.org/packages/9e/79/9ddf78f8cd75a15c14a09a57f59c587b8cd9d82802c5c8368b9c3ebefa0b/uvloop-0.23.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:6b3cbc4f96ddfa1fb88a78a69dd851369825b7816d9702eee8c4461505ba172e", size = 4381060, upload-time = "2026-10-01T03:16:05.642Z" },
+    { url = "https://files.pythonhosted.org/packages/1e/20/57d63c44d32326878fcad5c63854afc9deb394ed95673c1b1a429178c79d/uvloop-0.23.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:31e0cf90bc8fd88784f6802cdba968a51fb1aec1cc3feec74d862b2d371d1330", size = 4418891, upload-time = "2026-10-01T03:16:07.326Z" },
+    { url = "https://files.pythonhosted.org/packages/12/c5/0795abecda2cc3dfe41033f880a32a9ff103be4e6b177ac736833c153a0e/uvloop-0.23.0-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:fa8ed556fcc87a4091cf61587ef172fa104323dc89ecc085a618ba7ff8629a8f", size = 4214811, upload-time = "2026-10-01T03:16:09.13Z" },
+    { url = "https://files.pythonhosted.org/packages/20/18/9010dacd5221eec1bd79a4a83ac68f3db6a42d7bb657f7b640c4838ca6b6/uvloop-0.23.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:f3fbfe82829d8e381426a289b87e59e585278728361db9ce975b88b51f64f410", size = 4294876, upload-time = "2026-10-01T03:16:10.875Z" },
+    { url = "https://files.pythonhosted.org/packages/b1/08/f6384a03c771d00067cba4f542a69b2fc1a982e9fd78b357c2f788678d72/uvloop-0.23.0-cp314-cp314t-macosx_10_15_universal2.whl", hash = "sha256:7e35c9bc977760981693e1a7a51493b58ee5a501f9ebb1e547565ee40b6c6208", size = 1494811, upload-time = "2026-10-01T03:16:12.399Z" },
+    { url = "https://files.pythonhosted.org/packages/ac/01/756a4fb24a449f313cf4a153eb0c6210b49cfe5539255ec9fb1e17d2c4ef/uvloop-0.23.0-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:5bb9be71d9ee39b4359b832f9569518ec9bc08704194034e79e4958e6bc4d46d", size = 819396, upload-time = "2026-10-01T03:16:14.094Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/45/e314b0c600b14f53dad3a3c2d7a922a249a88225fd727652b53e1854b9dd/uvloop-0.23.0-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:1e84575f11873c109cf3962ad0bdf679094466184125f4cadcc41a73febff41f", size = 4734966, upload-time = "2026-10-01T03:16:15.815Z" },
+    { url = "https://files.pythonhosted.org/packages/66/0d/8686a7f0b1b2d55ebd770ba21f8e0e4ffa0cde5ab738f43ffb8264499052/uvloop-0.23.0-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:bbbdb8fcd5e7062e546eec1ac78c28bb21ae7df54c18f8e4b06e15a18d661a49", size = 4584963, upload-time = "2026-10-01T03:16:18.198Z" },
+    { url = "https://files.pythonhosted.org/packages/78/b2/034a2d47e435ac02357c42956246887167bdc0357bdd6ad31c5f6d94497b/uvloop-0.23.0-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:76345f51367fb1f23e08605c6efb18374f669be5b223658fbab6b17627950507", size = 4421388, upload-time = "2026-10-01T03:16:19.953Z" },
+    { url = "https://files.pythonhosted.org/packages/f0/77/131f4b583e6b4b715c404a66b51c812d701db20f25c9018b188a2b00062c/uvloop-0.23.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:6c7ef4701a96553514b2688e342ef1bf2beae6cfd172d89a76c768292aabf405", size = 4402414, upload-time = "2026-10-01T03:16:21.716Z" },
+    { url = "https://files.pythonhosted.org/packages/58/3d/ee11f4718ea1280595c67ed25c83d4c92115dc100bbdfd192d3ed9339168/uvloop-0.23.0-cp315-cp315-macosx_10_15_universal2.whl", hash = "sha256:f1341c6abcee1c31277cfe28d34e46196f2143ec3d755e6efe7452126e1f626d", size = 1418095, upload-time = "2026-10-01T03:16:23.241Z" },
+    { url = "https://files.pythonhosted.org/packages/f8/0c/7ca516a0671418517d79a09d3ff2ccbb44af94c75711afa6e4cf58aa6f65/uvloop-0.23.0-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:e095f9e105af76593b4c183bb0bcbdae64bd913a59ec595732dc108b48730ab5", size = 784837, upload-time = "2026-10-01T03:16:24.666Z" },
+    { url = "https://files.pythonhosted.org/packages/35/95/75d4e28e596d505b7ae11de517646b4ca3d369fb8537ba755410380da11a/uvloop-0.23.0-cp315-cp315-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:f673d835bdb1a60229cc3609a113fd2c9ce3f4a3c75ad4eaed111180c00199d2", size = 4380276, upload-time = "2026-10-01T03:16:26.389Z" },
+    { url = "https://files.pythonhosted.org/packages/10/99/68daf827ad62efaf4667d1f3fda127046d42161178396bdd93aab3684082/uvloop-0.23.0-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:c3f23f403a273900d57de6ee5ca0614c650f7f58563065dad1a4744498960e53", size = 4451496, upload-time = "2026-10-01T03:16:28.364Z" },
+    { url = "https://files.pythonhosted.org/packages/71/69/f67e696ee688f426a96f99099bae26fec14a1d0fa75dccdd6518ee267c0c/uvloop-0.23.0-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:cbe8d03d4efcccdb7fcedecbaa1e1fa02913eaf3a74cb933634a6bc6d2ea9e2a", size = 4212541, upload-time = "2026-10-01T03:16:30.014Z" },
+    { url = "https://files.pythonhosted.org/packages/f1/6a/c8c436a9d7453297b4be70bdf6a9f9fc9400da45e0059ddf7b28ab63f4c7/uvloop-0.23.0-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:4f1798f56c6f4ba5ac11fa2869e5717926e4470d97a1dd42b4f59219d43b5027", size = 4319377, upload-time = "2026-10-01T03:16:31.705Z" },
+    { url = "https://files.pythonhosted.org/packages/3b/2c/8fc15a03489299aab8a6212dfe0f137dc39836f915c87f7fd9d9ddd814de/uvloop-0.23.0-cp315-cp315t-macosx_10_15_universal2.whl", hash = "sha256:098a85e1393ef5202767b7e5fb41a32cd8bd81e6ee4af364c179801c4aa3f6d4", size = 1493428, upload-time = "2026-10-01T03:16:33.859Z" },
+    { url = "https://files.pythonhosted.org/packages/b7/7c/05e4a210790229607f71460fcb2ed4a2c7bc72668d8a928ce577c22e38f8/uvloop-0.23.0-cp315-cp315t-macosx_10_15_x86_64.whl", hash = "sha256:5a2bbad3a63007f7e9524d4903ba04fee252557c2acd86f9a3d4f91786695254", size = 818115, upload-time = "2026-10-01T03:16:35.45Z" },
+    { url = "https://files.pythonhosted.org/packages/65/14/a40b11c6c024213803b13955664a15754c72f64c873a33d986b26ec9ff5b/uvloop-0.23.0-cp315-cp315t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:4a08875543bbd4519faf30497506c9cda8a48470467ffdf967c7313c7a5981a8", size = 4734149, upload-time = "2026-10-01T03:16:37.025Z" },
+    { url = "https://files.pythonhosted.org/packages/9f/83/f421a077712c1e87603bfec62744c3cd3a2f4b47378025db3d740df9af0d/uvloop-0.23.0-cp315-cp315t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:12634f15e6625f78b3f2922f91404c4d7173487eba11746764153f556e9852dc", size = 4661763, upload-time = "2026-10-01T03:16:38.719Z" },
+    { url = "https://files.pythonhosted.org/packages/f5/62/25dcaa6b7e7b48f82ce633854ce96597ab768f9650931f4f86c572de392c/uvloop-0.23.0-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:378188efbb1524f2219d05246a3e1e5907217848d2882144dff59585f1b81d55", size = 4421324, upload-time = "2026-10-01T03:16:40.488Z" },
+    { url = "https://files.pythonhosted.org/packages/05/46/04628239b43dcef703af314202a3307d6060918e2d76aa86c5b1188f5551/uvloop-0.23.0-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:4b8e207c67d207a8608fec57e116511030af3495dc0109b8c333cf9cb412b16f", size = 4462501, upload-time = "2026-10-01T03:16:42.359Z" },
+]

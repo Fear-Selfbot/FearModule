@@ -1,0 +1,18 @@
+[project]
+name = "fearmodule"
+version = "1.0.0"
+description = "Fear Module SDK library"
+readme = "README.md"
+authors = [{ name = "Keva1z", email = "Keva1z@yandex.ru" }]
+requires-python = ">=3.14"
+dependencies = [
+    "kurigram[fast]>=2.2.28",
+]
+
+[tool.uv.build-backend]
+module-name = "fearModule"
+module-root = "src"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
