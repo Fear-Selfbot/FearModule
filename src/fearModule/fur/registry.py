@@ -6,6 +6,7 @@ from fearModule.types import ModuleEntry, ModuleVersion, Registry
 class RegistryClient(ABC):
     registry_url: str
     timeout: float
+    registry: Registry | None
 
     @abstractmethod
     async def fetch(self) -> Registry: ...
