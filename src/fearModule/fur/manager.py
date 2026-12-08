@@ -1,12 +1,24 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
 
+from fearModule.fur.archive import ModuleArchive
+from fearModule.fur.dependencies import DependencyManager
+from fearModule.fur.downloader import ModuleDownloader
+from fearModule.fur.registry import RegistryClient
+from fearModule.fur.transaction import ModuleTransaction
 from fearModule.types import Package, ProgressCallback
 
 
 class ModuleManager(ABC):
     modules_dir: Path
     data_dir: Path
+    deps_dir: Path
+
+    registry: RegistryClient
+    downloader: ModuleDownloader
+    archive: ModuleArchive
+    dependencies: DependencyManager
+    transaction: ModuleTransaction
 
     @abstractmethod
     async def refresh(self) -> None: ...
