@@ -1,4 +1,5 @@
 import asyncio
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING
@@ -34,3 +35,14 @@ class WaitMessage:
     is_waiting: bool = False
     from_chat: str | int | None = None
     wait_from: str | int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Package:
+    id: str
+    version: str
+    archive: str
+    sha256: str
+
+
+ProgressCallback = Callable[[str], Awaitable[None]]

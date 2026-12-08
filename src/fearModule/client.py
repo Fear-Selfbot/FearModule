@@ -4,6 +4,7 @@ from asyncio.tasks import Task
 from pyrogram import Client
 from pyrogram.types import Message
 
+from fearModule.fur.manager import ModuleManager
 from fearModule.loader.loader import ModuleLoader
 
 from .types import FearBot, FearUser
@@ -26,6 +27,7 @@ class FearClient(ABC):
     restart_task: Task | None = None
 
     loader: ModuleLoader
+    module_manager: ModuleManager
 
     @property
     @abstractmethod
