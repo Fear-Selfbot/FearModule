@@ -1,0 +1,107 @@
+# fearModule SDK API
+
+The SDK defines the public contracts used by FearClient modules. It is not the application runtime or package manager implementation.
+
+## Public Imports
+
+```python
+from fearModule import ClientType, Command, FearBot, FearClient, FearUser, Module
+```
+
+These are the symbols exported by `fearModule`.
+
+## Module
+
+Subclass `Module` and implement both synchronous lifecycle methods:
+
+```python
+from fearModule import FearClient, Module
+
+
+class Example(Module):
+    name = "Example"
+    version = "1.0.0"
+    author = "Your Name"
+
+    def __init__(self, client: FearClient) -> None:
+        super().__init__(client)
+
+    def on_load(self) -> None:
+        ...
+
+    def on_unload(self) -> None:
+        ...
+```
+
+Base attributes and helpers:
+
+- `client`: parent `FearClient`.
+- `log`: logger named after the concrete module class.
+- `commands`: commands registered by the module.
+- `user_handlers`, `bot_handlers`, `secretary_handlers`: handlers collected from commands.
+- `header`: formatted module name/version.
+- `add_commands(command_or_iterable)`: register one or more `Command` objects.
+- `get_commands(client_type)`: render help text for one client type.
+- `Module.castUser(pyrogram_client)`: type the client as `FearUser`.
+- `Module.castBot(pyrogram_client)`: type the client as `FearBot`.
+
+The SDK currently defines synchronous `on_load()` and `on_unload()`. Async lifecycle hooks are not part of the current contract.
+
+## Command
+
+`Command(name, prefix="/", description="", clientType=ClientType.USER)`
+
+A command groups metadata and Pyrogram handlers. Use `command.filter` to get the command filter and `command.add_handler(handler)` to attach handlers.
+
+```python
+from fearModule import ClientType, Command
+from pyrogram import Client, filters
+from pyrogram.handlers import MessageHandler
+from pyrogram.types import Message
+
+
+async def handle(client: Client, message: Message) -> None:
+    await message.edit("Hello")
+
+
+command = Command("hello", ".", "Say hello", ClientType.USER)
+command.add_handler(
+    MessageHandler(handle, command.filter & filters.me)
+)
+```
+
+Client types:
+
+| Type | Runtime target |
+| --- | --- |
+| `USER` | Authenticated user client |
+| `BOT` | Companion bot client |
+| `SECRETARY` | Business/secretary handlers on the companion bot |
+
+Business connection/message handlers are rejected for `ClientType.USER`.
+
+## Client Types
+
+- `FearClient`: abstract parent-client contract. Exposes client identity/configuration attributes, `clients`, `setup()`, `restart()`, `loader`, and `module_manager`.
+- `FearUser`: Pyrogram client mixin with a `.fear` reference and user-side helper contract, including `send_message_wait()`, `get_bot_token()`, and `setup_bot_settings()`.
+- `FearBot`: Pyrogram client with `.fear` and `owner_id`.
+
+FearClient supplies the concrete implementations. Module code should normally use the passed `client`, `Module.castUser()`, or `Module.castBot()`, rather than reaching into private client internals.
+
+## FUR Contract Types
+
+The SDK also defines shared typed contracts used by the runtime:
+
+- `ModuleManifest`: strict module metadata validation.
+- `Registry`, `ModuleEntry`, `ModuleVersion`: registry data models.
+- `Package`: immutable module ID/version/archive/checksum value.
+- `ProgressCallback`: async progress callback type.
+- Abstract interfaces for registry, module manager, downloader, archive, dependency manager, storage, transaction, and loader.
+
+These are contracts, not the concrete FUR installer. The implementations live in FearClient.
+
+## Compatibility Notes
+
+- The SDK targets Python >= 3.14 and Pyrogram-compatible Kurigram types.
+- Public API changes can affect every external module. Prefer additive changes and update examples/tests with any contract change.
+- The SDK does not currently provide a module database, permission system, module-to-module dependency resolver, or async lifecycle API.
