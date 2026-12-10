@@ -10,4 +10,5 @@ class ModuleArchive(ABC):
         self, archive_path: Path, destination: Path, package: Package
     ) -> Path: ...
 
-    
+    @abstractmethod
+    def inspect(self, archive_path: Path) -> Package: ...

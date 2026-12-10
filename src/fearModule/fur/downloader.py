@@ -15,3 +15,11 @@ class ModuleDownloader(ABC):
         package: Package,
         destination: Path,
     ) -> Path: ...
+
+    @abstractmethod
+    async def download_url(
+        self,
+        url: str,
+        destination: Path,
+        sha256: str | None = None,
+    ) -> Path: ...
