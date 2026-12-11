@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 from abc import ABC, abstractmethod
-from collections.abc import Iterable
-from typing import TYPE_CHECKING, Any, ClassVar
+from collections.abc import Coroutine, Iterable
+from typing import TYPE_CHECKING, Any, ClassVar, TypeVar
 from typing import cast as typeCast
 
 from pyrogram import Client
@@ -18,6 +19,8 @@ if TYPE_CHECKING:
     from .client import FearClient
 
 from .command import Command
+
+_TaskT = TypeVar("_TaskT")
 
 
 class Module(ABC):
@@ -38,8 +41,27 @@ class Module(ABC):
         self.user_handlers: list[Handler[Any]] = []
         self.bot_handlers: list[Handler[Any]] = []
         self.secretary_handlers: list[Handler[Any]] = []
+        self._tasks: set[asyncio.Task[Any]] = set()
 
         self.log = logging.getLogger(type(self).name)
+
+    def create_task(
+        self,
+        coro: Coroutine[Any, Any, _TaskT],
+        *,
+        name: str | None = None,
+    ) -> asyncio.Task[_TaskT]:
+        """Track a module-owned background task for safe cancellation on unload."""
+        task = asyncio.create_task(coro, name=name)
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
+        return task
+
+    def cancel_tasks(self) -> None:
+        """Cancel all active background tasks created via create_task()."""
+        for task in list(self._tasks):
+            task.cancel()
+        self._tasks.clear()
 
     @staticmethod
     def castUser(client: Client) -> FearUser:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from types import SimpleNamespace
 
 import pytest
@@ -164,3 +165,34 @@ def test_owner_only_filter() -> None:
     assert not flt(bot, SimpleNamespace(from_user=SimpleNamespace(id=999)))
     assert not flt(bot, SimpleNamespace(from_user=None))
     assert FearClient is not None
+
+
+def test_command_factory_methods_and_module_task_cleanup() -> None:
+    u = Command.user("ping", "Ping")
+    b = Command.bot("panel", "Panel")
+    s = Command.secretary("biz", "Biz")
+    assert (u.client_type, u.prefix) == (ClientType.USER, ".")
+    assert (b.client_type, b.prefix) == (ClientType.BOT, "/")
+    assert (s.client_type, s.prefix) == (ClientType.SECRETARY, ".")
+
+    class WorkerModule(Module):
+        def on_load(self) -> None:
+            pass
+
+        def on_unload(self) -> None:
+            self.cancel_tasks()
+
+    mod = WorkerModule(SimpleNamespace())  # type: ignore[arg-type]
+
+    async def exercise() -> None:
+        async def sleeper() -> None:
+            await asyncio.sleep(10)
+
+        task = mod.create_task(sleeper(), name="bg")
+        assert task in mod._tasks
+        mod.on_unload()
+        await asyncio.gather(task, return_exceptions=True)
+        assert task.cancelled()
+        assert not mod._tasks
+
+    asyncio.run(exercise())

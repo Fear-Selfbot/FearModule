@@ -48,6 +48,36 @@ class Command:
         self.handlers: list[Handler[Any]] = []
         self.client_type = clientType
 
+    @classmethod
+    def user(
+        cls,
+        name: str,
+        description: str = "",
+        prefix: str = ".",
+    ) -> Command:
+        """Create a user-client command."""
+        return cls(name, prefix, description, ClientType.USER)
+
+    @classmethod
+    def bot(
+        cls,
+        name: str,
+        description: str = "",
+        prefix: str = "/",
+    ) -> Command:
+        """Create a companion-bot command."""
+        return cls(name, prefix, description, ClientType.BOT)
+
+    @classmethod
+    def secretary(
+        cls,
+        name: str,
+        description: str = "",
+        prefix: str = ".",
+    ) -> Command:
+        """Create a business/secretary command."""
+        return cls(name, prefix, description, ClientType.SECRETARY)
+
     @property
     def filter(self) -> Filter:
         return filters.command(self.name, self.prefix)
