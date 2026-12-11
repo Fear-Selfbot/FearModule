@@ -1,11 +1,15 @@
 [project]
 name = "fearmodule"
-version = "0.4.4"
+version = "0.5.0"
 description = "Fear Module SDK library"
 readme = "README.md"
 authors = [{ name = "Keva1z", email = "Keva1z@yandex.ru" }]
 requires-python = ">=3.14"
-dependencies = ["kurigram[fast]>=2.2.28", "pydantic>=2.14.4"]
+dependencies = [
+    "kurigram[fast]>=2.2.28",
+    "pydantic>=2.14.4",
+    "sqlalchemy>=2.1.10",
+]
 
 [tool.uv.build-backend]
 module-name = "fearModule"
