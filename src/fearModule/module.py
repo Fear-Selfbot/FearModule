@@ -75,9 +75,8 @@ class Module(ABC):
     def on_load(self) -> None:
         raise NotImplementedError
 
-    @abstractmethod
     def on_unload(self) -> None:
-        raise NotImplementedError
+        self.cancel_tasks()
 
     @property
     def header(self) -> str:

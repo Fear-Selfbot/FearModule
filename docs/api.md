@@ -128,12 +128,28 @@ async def handle(client: Client, message: Message) -> None:
 
 Available decorators on `Command`:
 
-- `@command.on_message(extra_filters=None)`
-- `@command.on_business_message(extra_filters=None)`
-- `@command.on_callback(extra_filters=None)`
+- `@command.on_message(extra_filters=None, *, me_only=False, owner_only=False, cooldown=0.0)`
+- `@command.on_edited_message(extra_filters=None, *, me_only=False, owner_only=False)`
+- `@command.on_business_message(extra_filters=None, *, owner_only=False)`
+- `@command.on_callback(extra_filters=None, *, owner_only=False)`
 - `@command.on_inline(extra_filters=None)`
-- `@command.on_widget(extra_filters=None)`
-- `@command.on_shared_widget(extra_filters=None)`
+- `@command.on_widget(extra_filters=None, *, owner_only=False)`
+- `@command.on_shared_widget(extra_filters=None, *, owner_only=False)`
+
+Factory constructors & argument helpers:
+
+- `Command.user(name, description="", prefix=".", *, aliases=(), usage="")`
+- `Command.bot(name, description="", prefix="/", *, aliases=(), usage="")`
+- `Command.secretary(name, description="", prefix=".", *, aliases=(), usage="")`
+- `Command.args(message)` / `Command.arg_text(message)`
+
+## Messaging & Lifecycle Helpers
+
+- `Module.create_task(coro, *, name=None)` and `Module.cancel_tasks()` (called by default `Module.on_unload()`).
+- `safe_edit(message, text, *, parse_mode=None, max_flood_wait=30.0) -> bool`
+- `respond(message, text, *, parse_mode=None, is_self=None, max_flood_wait=30.0) -> Message | None`
+- `animate_message(message, frames, *, delay=0.35, parse_mode=None, max_flood_wait=30.0) -> Message | None`
+- `is_self_message(message) -> bool`
 
 Client types:
 

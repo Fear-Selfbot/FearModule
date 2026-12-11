@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
-from asyncio.tasks import Task
+from asyncio import Task
+from typing import Any
 
 from pyrogram import Client
 from pyrogram.types import Message
@@ -24,7 +27,7 @@ class FearClient(ABC):
     _bot: FearBot
 
     restart_message: Message | None = None
-    restart_task: Task | None = None
+    restart_task: Task[Any] | None = None
 
     loader: ModuleLoader
     module_manager: ModuleManager

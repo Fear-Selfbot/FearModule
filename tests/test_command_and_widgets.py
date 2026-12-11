@@ -2,12 +2,16 @@ from __future__ import annotations
 
 import asyncio
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
+from pydantic import ValidationError
 from pyrogram import filters
+from pyrogram.errors import FloodWait, MessageIdInvalid, MessageNotModified
 from pyrogram.handlers import (
     BusinessMessageHandler,
     CallbackQueryHandler,
+    EditedMessageHandler,
     InlineQueryHandler,
     MessageHandler,
     SharedWidgetQueryHandler,
@@ -23,10 +27,15 @@ from fearModule import (
     Command,
     FearClient,
     Module,
+    animate_message,
+    is_self_message,
     owner_only_filter,
+    respond,
+    safe_edit,
     validate_widget_data,
     validate_widget_html,
 )
+from fearModule.types import ModuleManifest, Registry
 
 
 def test_public_all_is_exposed() -> None:
@@ -41,38 +50,61 @@ def test_public_all_is_exposed() -> None:
         "FearUser",
         "Module",
         "ModuleDatabase",
+        "animate_message",
+        "is_self_message",
         "owner_only_filter",
+        "respond",
+        "safe_edit",
         "validate_widget_data",
         "validate_widget_html",
     }
     assert set(fearModule.__all__) == expected
 
 
-def test_command_decorators_register_handlers() -> None:
-    user_cmd = Command("ping", ".", "Ping", ClientType.USER)
+def test_command_decorators_aliases_and_args() -> None:
+    user_cmd = Command.user(
+        "ping",
+        "Ping",
+        aliases=("p",),
+        usage="[target]",
+    )
+    assert "( .p )".replace(" ", "") in user_cmd.info
 
-    @user_cmd.on_message(filters.me)
+    @user_cmd.on_message(me_only=True)
     async def on_ping(client, message) -> None:
         return None
 
-    assert len(user_cmd.handlers) == 1
-    assert isinstance(user_cmd.handlers[0], MessageHandler)
+    @user_cmd.on_edited_message(filters.me)
+    async def on_ping_edit(client, message) -> None:
+        return None
 
-    bot_cmd = Command("panel", "/", "Panel", ClientType.BOT)
+    assert [type(h) for h in user_cmd.handlers] == [
+        MessageHandler,
+        EditedMessageHandler,
+    ]
 
-    @bot_cmd.on_message()
+    msg = SimpleNamespace(
+        command=["ping", "fast", "10"],
+        text=".ping fast 10",
+    )
+    assert Command.args(msg) == ["fast", "10"]  # type: ignore[arg-type]
+    assert Command.arg_text(msg) == "fast 10"  # type: ignore[arg-type]
+
+    bot_cmd = Command.bot("panel", "Panel")
+
+    @bot_cmd.on_message(owner_only=True)
     async def on_panel(client, message) -> None:
         return None
 
-    @bot_cmd.on_callback()
+    @bot_cmd.on_callback(owner_only=True)
     async def on_cb(client, query) -> None:
         return None
 
-    @bot_cmd.on_widget()
+    @bot_cmd.on_widget(owner_only=True)
     async def on_w(client, query) -> None:
         return None
 
-    @bot_cmd.on_shared_widget()
+    @bot_cmd.on_shared_widget(owner_only=True)
     async def on_sw(client, query) -> None:
         return None
 
@@ -87,6 +119,30 @@ def test_command_decorators_register_handlers() -> None:
         SharedWidgetQueryHandler,
         InlineQueryHandler,
     ]
+
+
+def test_command_cooldown_skips_rapid_other_user_calls() -> None:
+    cmd = Command.user("roll", "Roll")
+    calls = 0
+
+    @cmd.on_message(cooldown=10.0)
+    async def on_roll(client, message) -> None:
+        nonlocal calls
+        calls += 1
+
+    handler_cb = cmd.handlers[0].callback
+    other_msg = SimpleNamespace(
+        outgoing=False,
+        from_user=SimpleNamespace(is_self=False),
+        chat=SimpleNamespace(id=555),
+    )
+
+    async def exercise() -> None:
+        await handler_cb(None, other_msg)
+        await handler_cb(None, other_msg)
+        assert calls == 1
+
+    asyncio.run(exercise())
 
 
 def test_user_command_rejects_bot_and_business_handlers() -> None:
@@ -107,30 +163,128 @@ def test_user_command_rejects_bot_and_business_handlers() -> None:
         with pytest.raises(ValueError, match="not supported for USER"):
             register()(noop)
 
-    sec_cmd = Command("biz", ".", "Biz", ClientType.SECRETARY)
+    sec_cmd = Command.secretary("biz", "Biz")
     sec_cmd.on_business_message()(noop)
     assert isinstance(sec_cmd.handlers[0], BusinessMessageHandler)
 
 
-def test_module_add_commands_counts_all_handler_groups() -> None:
+def test_module_default_on_unload_cancels_tasks() -> None:
     class Demo(Module):
         def on_load(self) -> None:
-            u = Command("u", ".", "u", ClientType.USER)
-            b = Command("b", "/", "b", ClientType.BOT)
-            s = Command("s", ".", "s", ClientType.SECRETARY)
+            u = Command.user("u", "u")
+            b = Command.bot("b", "b")
+            s = Command.secretary("s", "s")
             u.on_message()(lambda *_: None)  # type: ignore[arg-type]
             b.on_widget()(lambda *_: None)  # type: ignore[arg-type]
             s.on_business_message()(lambda *_: None)  # type: ignore[arg-type]
             self.add_commands([u, b, s])
-
-        def on_unload(self) -> None:
-            pass
 
     instance = Demo(SimpleNamespace())  # type: ignore[arg-type]
     instance.on_load()
     assert len(instance.user_handlers) == 1
     assert len(instance.bot_handlers) == 1
     assert len(instance.secretary_handlers) == 1
+
+    async def exercise() -> None:
+        async def sleeper() -> None:
+            await asyncio.sleep(10)
+
+        task = instance.create_task(sleeper(), name="bg")
+        instance.on_unload()
+        await asyncio.gather(task, return_exceptions=True)
+        assert task.cancelled()
+        assert not instance._tasks
+
+    asyncio.run(exercise())
+
+
+def test_messaging_helpers() -> None:
+    async def exercise() -> None:
+        # Self message edits in-place and handles MessageNotModified + FloodWait
+        msg_self = SimpleNamespace(
+            outgoing=True,
+            from_user=SimpleNamespace(is_self=True),
+            edit=AsyncMock(
+                side_effect=[FloodWait(0), None, MessageNotModified(), None]
+            ),
+            reply=AsyncMock(),
+        )
+        assert is_self_message(msg_self)  # type: ignore[arg-type]
+        target = await respond(msg_self, "frame1")  # type: ignore[arg-type]
+        assert target is msg_self
+        assert msg_self.edit.await_count == 2
+        assert not await safe_edit(msg_self, "same")  # type: ignore[arg-type]
+
+        # Non-self message replies then edits reply
+        reply_msg = SimpleNamespace(edit=AsyncMock())
+        msg_other = SimpleNamespace(
+            outgoing=False,
+            from_user=SimpleNamespace(is_self=False),
+            edit=AsyncMock(),
+            reply=AsyncMock(return_value=reply_msg),
+        )
+        out = await animate_message(
+            msg_other,  # type: ignore[arg-type]
+            ["f1", "f2", "f3"],
+            delay=0.0,
+        )
+        assert out is reply_msg
+        msg_other.reply.assert_awaited_once()
+        assert reply_msg.edit.await_count == 2
+
+        # Invalid message ID returns False safely and stops animate_message early
+        bad_msg = SimpleNamespace(edit=AsyncMock(side_effect=MessageIdInvalid()))
+        assert not await safe_edit(bad_msg, "x")  # type: ignore[arg-type]
+
+        deleted_midway = SimpleNamespace(
+            outgoing=True,
+            from_user=SimpleNamespace(is_self=True),
+            edit=AsyncMock(side_effect=[None, MessageIdInvalid(), None]),
+            reply=AsyncMock(),
+        )
+        await animate_message(deleted_midway, ["1", "2", "3"], delay=0.0)  # type: ignore[arg-type]
+        assert deleted_midway.edit.await_count == 2
+
+    asyncio.run(exercise())
+
+
+def test_manifest_and_registry_validation_boundaries() -> None:
+    base = {
+        "id": "demo-mod",
+        "name": "Demo",
+        "version": "1.0.0",
+        "author": "Dev",
+        "description": "Demo module",
+        "entrypoint": "main.py",
+        "min_fear_version": "1.2.0",
+        "license": "MIT",
+    }
+    valid = ModuleManifest.model_validate({**base, "max_fear_version": "1.2.0"})
+    assert valid.max_fear_version == "1.2.0"
+
+    with pytest.raises(ValidationError, match="max_fear_version"):
+        ModuleManifest.model_validate({**base, "max_fear_version": "1.1.0"})
+
+    with pytest.raises(ValidationError):
+        ModuleManifest.model_validate({**base, "max_fear_version": "bad"})
+
+    with pytest.raises(ValidationError, match="Invalid module version"):
+        Registry.model_validate(
+            {
+                "schema_version": 1,
+                "modules": {
+                    "demo-mod": {
+                        "latest": "١.0.0",
+                        "versions": {
+                            "١.0.0": {
+                                "archive": "modules/demo-mod/١.0.0.zip",
+                                "sha256": "a" * 64,
+                            }
+                        },
+                    }
+                },
+            }
+        )
 
 
 def test_validate_widget_html_and_data() -> None:
@@ -146,7 +300,6 @@ def test_validate_widget_html_and_data() -> None:
     with pytest.raises(ValueError, match=str(WIDGET_MAX_RAW_BYTES)):
         validate_widget_html("a" * (WIDGET_MAX_RAW_BYTES + 1))
 
-    # Incompressible bytes under 32 KB still exceed 4 KB zlib limit
     incompressible = "".join(chr(0x4E00 + i) for i in range(4500))
     assert len(incompressible.encode("utf-8")) <= WIDGET_MAX_RAW_BYTES
     with pytest.raises(ValueError, match=str(WIDGET_MAX_COMPRESSED_BYTES)):
@@ -165,34 +318,3 @@ def test_owner_only_filter() -> None:
     assert not flt(bot, SimpleNamespace(from_user=SimpleNamespace(id=999)))
     assert not flt(bot, SimpleNamespace(from_user=None))
     assert FearClient is not None
-
-
-def test_command_factory_methods_and_module_task_cleanup() -> None:
-    u = Command.user("ping", "Ping")
-    b = Command.bot("panel", "Panel")
-    s = Command.secretary("biz", "Biz")
-    assert (u.client_type, u.prefix) == (ClientType.USER, ".")
-    assert (b.client_type, b.prefix) == (ClientType.BOT, "/")
-    assert (s.client_type, s.prefix) == (ClientType.SECRETARY, ".")
-
-    class WorkerModule(Module):
-        def on_load(self) -> None:
-            pass
-
-        def on_unload(self) -> None:
-            self.cancel_tasks()
-
-    mod = WorkerModule(SimpleNamespace())  # type: ignore[arg-type]
-
-    async def exercise() -> None:
-        async def sleeper() -> None:
-            await asyncio.sleep(10)
-
-        task = mod.create_task(sleeper(), name="bg")
-        assert task in mod._tasks
-        mod.on_unload()
-        await asyncio.gather(task, return_exceptions=True)
-        assert task.cancelled()
-        assert not mod._tasks
-
-    asyncio.run(exercise())

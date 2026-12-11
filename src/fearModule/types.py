@@ -22,11 +22,17 @@ from .mixins.user import UserMethods
 if TYPE_CHECKING:
     from .client import FearClient
 
-_MODULE_ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-_VERSION_PATTERN = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
-_SHA256_PATTERN = re.compile(r"^[a-f0-9]{64}$")
 MODULE_ID_PATTERN = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
 SEMVER_PATTERN = r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$"
+_MODULE_ID_PATTERN = re.compile(MODULE_ID_PATTERN, re.ASCII)
+_VERSION_PATTERN = re.compile(SEMVER_PATTERN, re.ASCII)
+_SHA256_PATTERN = re.compile(r"^[a-f0-9]{64}$", re.ASCII)
+
+
+def _semver_tuple(version: str) -> tuple[int, int, int]:
+    major, minor, patch = version.split(".")
+    return int(major), int(minor), int(patch)
+
 
 class FearUser(UserMethods):
     fear: FearClient
@@ -93,7 +99,10 @@ class ModuleManifest(BaseModel):
     min_fear_version: str = Field(
         pattern=SEMVER_PATTERN,
     )
-    max_fear_version: str | None = None
+    max_fear_version: str | None = Field(
+        default=None,
+        pattern=SEMVER_PATTERN,
+    )
     license: str = Field(
         min_length=1,
         max_length=64,
@@ -130,16 +139,17 @@ class ModuleManifest(BaseModel):
     def validate_optional_fields(self) -> ModuleManifest:
         fields = self.model_fields_set
 
-        for field in ("max_fear_version",):
-            if field in fields and getattr(self, field) is None:
-                raise ValueError(f"{field} cannot be null")
-
-        for field in ("homepage", "repository"):
+        for field in ("max_fear_version", "homepage", "repository"):
             if field in fields and getattr(self, field) is None:
                 raise ValueError(f"{field} cannot be null")
 
         if "keywords" in fields and self.keywords is None:
             raise ValueError("keywords cannot be null")
+
+        if self.max_fear_version is not None and (
+            _semver_tuple(self.max_fear_version) < _semver_tuple(self.min_fear_version)
+        ):
+            raise ValueError("max_fear_version cannot be lower than min_fear_version")
 
         return self
 
