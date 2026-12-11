@@ -103,7 +103,7 @@ class Example(Module):
 - Use `async with self.db.session_factory() as session` for a session whose transaction is managed explicitly, or `async with self.db.session_factory.begin() as session` for a transaction that commits on success and rolls back on failure.
 - Do not retain sessions across handler invocations. Create a session for each unit of work.
 - The runtime must initialize the database and register the declared metadata before module handlers can use it.
-- The SDK protocol is intentionally implementation-free and does not add SQLAlchemy as a runtime dependency of `fearModule`.
+- SQLAlchemy 2.x is an SDK runtime dependency so these public annotations and module model APIs have a consistent supported ORM version. FearClient remains responsible for creating engines, sessions, databases, and migrations.
 
 This is the public SDK contract. FearClient runtime injection, SQLite engine management, schema creation, migrations, and async lifecycle integration are separate implementation work and must be completed before modules can use `Module.db` at runtime.
 
@@ -165,4 +165,4 @@ These are contracts, not the concrete FUR installer. The implementations live in
 - The SDK targets Python >= 3.14 and Pyrogram-compatible Kurigram types.
 - Public API changes can affect every external module. Prefer additive changes and update examples/tests with any contract change.
 - The SDK does not currently provide a permission system, module-to-module dependency resolver, or async lifecycle API.
-- SQLAlchemy 2.x is a FearClient runtime capability, not an SDK runtime dependency. A module may use SQLAlchemy's model and query APIs, but its production dependency set must not install SQLAlchemy or override the runtime's pinned version. The FUR installer must validate this rule, including transitive production dependencies. Modules may place SQLAlchemy in a development-only dependency group for local type checking and development; FearClient's production runtime supplies the actual package.
+- SQLAlchemy 2.x is a required SDK dependency. Keep its supported version range controlled by the SDK and FearClient release compatibility. FUR modules should not install their own SQLAlchemy copy in production dependency environments: FUR dependency paths are exposed to the shared interpreter, so a private version could shadow the runtime package. The FUR installer must validate direct and transitive dependencies against this policy.
