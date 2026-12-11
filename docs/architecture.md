@@ -60,9 +60,11 @@ The SDK exposes only the module-facing contract:
 - `Module.db` is a runtime-injected `ModuleDatabase` protocol.
 - `ModuleDatabase.session_factory` exposes the module-scoped asynchronous SQLAlchemy session factory.
 
-FearClient owns SQLite files, SQLAlchemy engines, connection configuration, schema initialization, migrations, session-factory construction, and disposal. The SDK has no SQLAlchemy runtime dependency and does not create database connections.
+SQLAlchemy 2.x is a required SDK dependency, with its supported version range controlled by SDK/FearClient release compatibility. This gives SDK consumers a consistent ORM API and makes the public SQLAlchemy type annotations resolvable. The SDK does not create database connections.
 
-SQLAlchemy 2.x is supplied by the FearClient runtime at one centrally pinned version. FUR modules must not install SQLAlchemy in their production dependency environment, directly or transitively: FUR environment paths are added to the shared interpreter's import path, so a private copy could shadow the runtime version and break the SDK/runtime boundary. The FearClient installer must validate the resolved production dependency graph. A module may use SQLAlchemy as a development-only dependency for local type checking; it is excluded from production FUR installation.
+FearClient owns SQLite files, SQLAlchemy engines, connection configuration, schema initialization, migrations, session-factory construction, and disposal.
+
+FUR modules must not install a separate SQLAlchemy copy in their production dependency environment, directly or transitively: FUR environment paths are added to the shared interpreter's import path, so a private copy could shadow the SDK/runtime version and break the integration. The FearClient installer must validate the resolved production dependency graph. SQLAlchemy should be supplied by the compatible FearClient/fearModule runtime installation rather than duplicated inside each module environment.
 
 This contract does not itself make database access available. FearClient must inject and initialize the database before module handlers run. Until that runtime work is complete, `Module.db` is a declared contract only.
 
