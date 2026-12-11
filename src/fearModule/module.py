@@ -81,7 +81,9 @@ class Module(ABC):
         self.log.debug(
             "Added %d commands with %d handlers to module %s",
             len(commands),
-            len(self.user_handlers + self.bot_handlers),
+            len(self.user_handlers)
+            + len(self.bot_handlers)
+            + len(self.secretary_handlers),
             type(self).name,
         )
 
