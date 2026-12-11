@@ -58,7 +58,11 @@ class Command:
         self.description = description
         self.usage = usage
         self.handlers: list[Handler[Any]] = []
+        self.handler_groups: list[tuple[Handler[Any], int]] = []
         self.client_type = clientType
+        self._subcommands: dict[str, Callable[..., Coroutine[Any, Any, Any]]] = {}
+        self._default_subcommand: Callable[..., Coroutine[Any, Any, Any]] | None = None
+        self._subcommand_router_registered = False
 
     @classmethod
     def user(
@@ -204,7 +208,7 @@ class Command:
 
         return wrapper  # type: ignore[return-value]
 
-    def add_handler(self, handler: Handler[Any]) -> None:
+    def add_handler(self, handler: Handler[Any], group: int = 0) -> None:
         if self.client_type == ClientType.USER:
             if isinstance(handler, _BUSINESS_ONLY_HANDLERS):
                 raise ValueError("Business handlers are not supported for USER client.")
@@ -213,7 +217,13 @@ class Command:
                     f"{type(handler).__name__} is not supported for USER client."
                 )
         self.handlers.append(handler)
-        log.debug("Added handler to command %s (%s)", self.name, self.client_type.value)
+        self.handler_groups.append((handler, group))
+        log.debug(
+            "Added handler to command %s (%s, group=%d)",
+            self.name,
+            self.client_type.value,
+            group,
+        )
 
     def on_message(
         self,
@@ -222,6 +232,7 @@ class Command:
         me_only: bool = False,
         owner_only: bool = False,
         cooldown: float = 0.0,
+        group: int = 0,
     ) -> Callable[[_HandlerFn], _HandlerFn]:
         """Register a MessageHandler matching this command and optional filters."""
 
@@ -235,8 +246,58 @@ class Command:
                         me_only=me_only,
                         owner_only=owner_only,
                     ),
-                )
+                ),
+                group=group,
             )
+            return func
+
+        return decorator
+
+    def subcommand(
+        self,
+        name: str | None = None,
+        *,
+        aliases: Sequence[str] = (),
+        me_only: bool = False,
+        owner_only: bool = False,
+        cooldown: float = 0.0,
+        group: int = 0,
+    ) -> Callable[[_HandlerFn], _HandlerFn]:
+        """Register a subcommand handler dispatched by the first command argument.
+
+        Use `name=None` to define the fallback handler when no subcommand matches.
+        """
+        if not self._subcommand_router_registered:
+            self._subcommand_router_registered = True
+
+            async def _dispatch(client: Any, message: Message) -> Any:
+                args = self.args(message)
+                key = args[0].lower() if args else ""
+                target = self._subcommands.get(key) or self._default_subcommand
+                if target is not None:
+                    return await target(client, message)
+                return None
+
+            self.add_handler(MessageHandler(_dispatch, self.filter), group=group)
+
+        def decorator(func: _HandlerFn) -> _HandlerFn:
+            wrapped = self._wrap_cooldown(func, cooldown)
+
+            @functools.wraps(func)
+            async def guarded(client: Any, message: Message) -> Any:
+                if me_only and not is_self_message(message):
+                    return None
+                if owner_only:
+                    sender = getattr(message, "from_user", None)
+                    if sender is None or sender.id != getattr(client, "owner_id", None):
+                        return None
+                return await wrapped(client, message)
+
+            if name is None:
+                self._default_subcommand = guarded
+            else:
+                for token in (name, *aliases):
+                    self._subcommands[token.lower()] = guarded
             return func
 
         return decorator
@@ -247,6 +308,7 @@ class Command:
         *,
         me_only: bool = False,
         owner_only: bool = False,
+        group: int = 0,
     ) -> Callable[[_HandlerFn], _HandlerFn]:
         """Register an EditedMessageHandler matching this command."""
 
@@ -259,7 +321,8 @@ class Command:
                         me_only=me_only,
                         owner_only=owner_only,
                     ),
-                )
+                ),
+                group=group,
             )
             return func
 
@@ -270,6 +333,7 @@ class Command:
         extra_filters: Filter | None = None,
         *,
         owner_only: bool = False,
+        group: int = 0,
     ) -> Callable[[_HandlerFn], _HandlerFn]:
         """Register a BusinessMessageHandler matching this command."""
 
@@ -281,7 +345,8 @@ class Command:
                         extra_filters,
                         owner_only=owner_only,
                     ),
-                )
+                ),
+                group=group,
             )
             return func
 
@@ -292,6 +357,7 @@ class Command:
         extra_filters: Filter | None = None,
         *,
         owner_only: bool = False,
+        group: int = 0,
     ) -> Callable[[_HandlerFn], _HandlerFn]:
         """Register a CallbackQueryHandler on a BOT or SECRETARY command."""
 
@@ -300,19 +366,23 @@ class Command:
                 CallbackQueryHandler(
                     func,
                     self._with_owner_filter(extra_filters, owner_only),
-                )
+                ),
+                group=group,
             )
             return func
 
         return decorator
 
     def on_inline(
-        self, extra_filters: Filter | None = None
+        self,
+        extra_filters: Filter | None = None,
+        *,
+        group: int = 0,
     ) -> Callable[[_HandlerFn], _HandlerFn]:
         """Register an InlineQueryHandler on a BOT or SECRETARY command."""
 
         def decorator(func: _HandlerFn) -> _HandlerFn:
-            self.add_handler(InlineQueryHandler(func, extra_filters))
+            self.add_handler(InlineQueryHandler(func, extra_filters), group=group)
             return func
 
         return decorator
@@ -322,6 +392,7 @@ class Command:
         extra_filters: Filter | None = None,
         *,
         owner_only: bool = False,
+        group: int = 0,
     ) -> Callable[[_HandlerFn], _HandlerFn]:
         """Register a WidgetQueryHandler for HTML widget interactions."""
 
@@ -330,7 +401,8 @@ class Command:
                 WidgetQueryHandler(
                     func,
                     self._with_owner_filter(extra_filters, owner_only),
-                )
+                ),
+                group=group,
             )
             return func
 
@@ -341,6 +413,7 @@ class Command:
         extra_filters: Filter | None = None,
         *,
         owner_only: bool = False,
+        group: int = 0,
     ) -> Callable[[_HandlerFn], _HandlerFn]:
         """Register a SharedWidgetQueryHandler for shared HTML widgets."""
 
@@ -349,7 +422,8 @@ class Command:
                 SharedWidgetQueryHandler(
                     func,
                     self._with_owner_filter(extra_filters, owner_only),
-                )
+                ),
+                group=group,
             )
             return func
 

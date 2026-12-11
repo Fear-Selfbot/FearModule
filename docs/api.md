@@ -128,13 +128,14 @@ async def handle(client: Client, message: Message) -> None:
 
 Available decorators on `Command`:
 
-- `@command.on_message(extra_filters=None, *, me_only=False, owner_only=False, cooldown=0.0)`
-- `@command.on_edited_message(extra_filters=None, *, me_only=False, owner_only=False)`
-- `@command.on_business_message(extra_filters=None, *, owner_only=False)`
-- `@command.on_callback(extra_filters=None, *, owner_only=False)`
-- `@command.on_inline(extra_filters=None)`
-- `@command.on_widget(extra_filters=None, *, owner_only=False)`
-- `@command.on_shared_widget(extra_filters=None, *, owner_only=False)`
+- `@command.on_message(extra_filters=None, *, me_only=False, owner_only=False, cooldown=0.0, group=0)`
+- `@command.subcommand(name=None, *, aliases=(), me_only=False, owner_only=False, cooldown=0.0, group=0)`
+- `@command.on_edited_message(extra_filters=None, *, me_only=False, owner_only=False, group=0)`
+- `@command.on_business_message(extra_filters=None, *, owner_only=False, group=0)`
+- `@command.on_callback(extra_filters=None, *, owner_only=False, group=0)`
+- `@command.on_inline(extra_filters=None, *, group=0)`
+- `@command.on_widget(extra_filters=None, *, owner_only=False, group=0)`
+- `@command.on_shared_widget(extra_filters=None, *, owner_only=False, group=0)`
 
 Factory constructors & argument helpers:
 
@@ -143,13 +144,17 @@ Factory constructors & argument helpers:
 - `Command.secretary(name, description="", prefix=".", *, aliases=(), usage="")`
 - `Command.args(message)` / `Command.arg_text(message)`
 
-## Messaging & Lifecycle Helpers
+## Messaging, Lifecycle & Testing Helpers
 
+- `Module.user` / `Module.bot`: typed properties for the runtime clients.
+- `Module.settings_model` / `Module.settings`: optional Pydantic settings model injected by runtimes that support per-module configs.
 - `Module.create_task(coro, *, name=None)` and `Module.cancel_tasks()` (called by default `Module.on_unload()`).
+- `Module.on_load_async()` / `Module.on_unload_async()`: optional async lifecycle hooks.
 - `safe_edit(message, text, *, parse_mode=None, max_flood_wait=30.0) -> bool`
 - `respond(message, text, *, parse_mode=None, is_self=None, max_flood_wait=30.0) -> Message | None`
 - `animate_message(message, frames, *, delay=0.35, parse_mode=None, max_flood_wait=30.0) -> Message | None`
 - `is_self_message(message) -> bool`
+- `fearModule.testing`: `FakeFearClient`, `FakeFearBot`, `FakeUser`, `FakeMessage`, `load_module_for_test` for offline unit tests.
 
 Client types:
 

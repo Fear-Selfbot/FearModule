@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 from pyrogram import filters
 from pyrogram.errors import FloodWait, MessageIdInvalid, MessageNotModified
 from pyrogram.handlers import (
@@ -35,6 +35,7 @@ from fearModule import (
     validate_widget_data,
     validate_widget_html,
 )
+from fearModule.testing import FakeFearClient, FakeMessage, load_module_for_test
 from fearModule.types import ModuleManifest, Registry
 
 
@@ -318,3 +319,58 @@ def test_owner_only_filter() -> None:
     assert not flt(bot, SimpleNamespace(from_user=SimpleNamespace(id=999)))
     assert not flt(bot, SimpleNamespace(from_user=None))
     assert FearClient is not None
+
+
+def test_subcommand_router_handler_groups_and_testing_kit() -> None:
+    class DemoSettings(BaseModel):
+        greeting: str = "hi"
+
+    cmd = Command.user("demo", "Demo")
+    seen: list[str] = []
+
+    @cmd.subcommand("ping", aliases=("p",), group=2)
+    async def on_ping(client, message: FakeMessage) -> None:
+        seen.append("ping")
+        await message.edit("pong")
+
+    @cmd.subcommand("secret", me_only=True)
+    async def on_secret(client, message: FakeMessage) -> None:
+        seen.append("secret")
+
+    @cmd.subcommand(None)
+    async def on_default(client, message: FakeMessage) -> None:
+        seen.append("default")
+
+    class DemoMod(Module):
+        settings_model = DemoSettings
+
+        def on_load(self) -> None:
+            self.add_commands([cmd])
+
+    client = FakeFearClient(owner_id=42)
+    mod = load_module_for_test(DemoMod, client)
+    assert mod.settings.greeting == "hi"
+    assert mod.user is client._user
+    assert mod.bot is client._bot
+    assert mod.user_handler_groups == [(cmd.handlers[0], 2)]
+
+    async def exercise() -> None:
+        cb = cmd.handlers[0].callback
+        m1 = FakeMessage(".demo p", outgoing=True)
+        await cb(client._user, m1)
+        assert m1.edited_texts[0][0] == "pong"
+
+        # Non-self cannot trigger me_only subcommand
+        m2 = FakeMessage(".demo secret", outgoing=False, user_id=99)
+        await cb(client._user, m2)
+        assert seen == ["ping"]
+
+        # Unmatched subcommand falls back to default
+        m3 = FakeMessage(".demo unknown", outgoing=True)
+        await cb(client._user, m3)
+        assert seen == ["ping", "default"]
+
+        await mod.on_load_async()
+        await mod.on_unload_async()
+
+    asyncio.run(exercise())
