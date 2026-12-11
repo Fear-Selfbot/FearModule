@@ -1,15 +1,20 @@
+from __future__ import annotations
+
 import logging
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 from typing import cast as typeCast
 
 from pyrogram import Client
 from pyrogram.handlers import Handler
 
+from fearModule.database import ModuleDatabase
 from fearModule.types import ClientType, FearBot, FearUser
 
 if TYPE_CHECKING:
+    from sqlalchemy.orm import DeclarativeBase
+
     from .client import FearClient
 
 from .command import Command
@@ -19,6 +24,13 @@ class Module(ABC):
     name: str = "undefined"
     version: str = "1.0.0"
     author: str = "Name"
+
+    # FearClient injects the module-scoped database before on_load().
+    db: ModuleDatabase
+
+    # Set this to the module's SQLAlchemy DeclarativeBase subclass. The runtime
+    # uses its metadata to create and migrate this module's own database.
+    database_models: ClassVar[type[DeclarativeBase] | None] = None
 
     def __init__(self, client: FearClient) -> None:
         self.client = client

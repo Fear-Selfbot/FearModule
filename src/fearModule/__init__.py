@@ -1,5 +1,6 @@
 from .client import FearClient
 from .command import Command
+from .database import ModuleDatabase
 from .module import Module
 from .types import ClientType, FearBot, FearUser
 
@@ -10,4 +11,5 @@ __all__ = [
     "FearClient",
     "FearUser",
     "Module",
+    "ModuleDatabase",
 ]
