@@ -111,24 +111,50 @@ This is the public SDK contract. FearClient runtime injection, SQLite engine man
 
 `Command(name, prefix="/", description="", clientType=ClientType.USER)`
 
-A command groups metadata and Pyrogram handlers. Use `command.filter` to get the command filter and `command.add_handler(handler)` to attach handlers.
+A command groups metadata and Pyrogram handlers. Use `command.filter` to get the command filter and either `command.add_handler(handler)` or `@command.on_*` decorators to attach handlers.
 
 ```python
 from fearModule import ClientType, Command
 from pyrogram import Client, filters
-from pyrogram.handlers import MessageHandler
 from pyrogram.types import Message
 
+command = Command("hello", ".", "Say hello", ClientType.USER)
 
+
+@command.on_message(filters.me)
 async def handle(client: Client, message: Message) -> None:
     await message.edit("Hello")
-
-
-command = Command("hello", ".", "Say hello", ClientType.USER)
-command.add_handler(
-    MessageHandler(handle, command.filter & filters.me)
-)
 ```
+
+Available decorators on `Command`:
+
+- `@command.on_message(extra_filters=None, *, me_only=False, owner_only=False, cooldown=0.0, group=0)`
+- `@command.subcommand(name=None, *, aliases=(), me_only=False, owner_only=False, cooldown=0.0, group=0)`
+- `@command.on_edited_message(extra_filters=None, *, me_only=False, owner_only=False, group=0)`
+- `@command.on_business_message(extra_filters=None, *, owner_only=False, group=0)`
+- `@command.on_callback(extra_filters=None, *, owner_only=False, group=0)`
+- `@command.on_inline(extra_filters=None, *, group=0)`
+- `@command.on_widget(extra_filters=None, *, owner_only=False, group=0)`
+- `@command.on_shared_widget(extra_filters=None, *, owner_only=False, group=0)`
+
+Factory constructors & argument helpers:
+
+- `Command.user(name, description="", prefix=".", *, aliases=(), usage="")`
+- `Command.bot(name, description="", prefix="/", *, aliases=(), usage="")`
+- `Command.secretary(name, description="", prefix=".", *, aliases=(), usage="")`
+- `Command.args(message)` / `Command.arg_text(message)`
+
+## Messaging, Lifecycle & Testing Helpers
+
+- `Module.user` / `Module.bot`: typed properties for the runtime clients.
+- `Module.settings_model` / `Module.settings`: optional Pydantic settings model injected by runtimes that support per-module configs.
+- `Module.create_task(coro, *, name=None)` and `Module.cancel_tasks()` (called by default `Module.on_unload()`).
+- `Module.on_load_async()` / `Module.on_unload_async()`: optional async lifecycle hooks.
+- `safe_edit(message, text, *, parse_mode=None, max_flood_wait=30.0) -> bool`
+- `respond(message, text, *, parse_mode=None, is_self=None, max_flood_wait=30.0) -> Message | None`
+- `animate_message(message, frames, *, delay=0.35, parse_mode=None, max_flood_wait=30.0) -> Message | None`
+- `is_self_message(message) -> bool`
+- `fearModule.testing`: `FakeFearClient`, `FakeFearBot`, `FakeUser`, `FakeMessage`, `load_module_for_test` for offline unit tests.
 
 Client types:
 
@@ -138,7 +164,15 @@ Client types:
 | `BOT` | Companion bot client |
 | `SECRETARY` | Business/secretary handlers on the companion bot |
 
-Business connection/message handlers are rejected for `ClientType.USER`.
+Business handlers (`BusinessConnectionHandler`, `BusinessMessageHandler`) and bot-only handlers (`CallbackQueryHandler`, `InlineQueryHandler`, `ChosenInlineResultHandler`, `WidgetQueryHandler`, `SharedWidgetQueryHandler`) are rejected for `ClientType.USER`.
+
+## HTML Widget Helpers
+
+`fearModule` provides validation helpers for Telegram Bot API 10.4 / Kurigram Layer 234 HTML widgets (used by `FearBot.send_widget`):
+
+- `validate_widget_html(html: str) -> bytes`: ensures non-empty UTF-8 without NUL bytes, raw size `<= 32_768` bytes (`WIDGET_MAX_RAW_BYTES`), and zlib-compressed size `<= 4_096` bytes (`WIDGET_MAX_COMPRESSED_BYTES`).
+- `validate_widget_data(data: str | None) -> str | None`: ensures `public_data` / `chat_data` is `<= 1_024` UTF-8 bytes (`WIDGET_MAX_DATA_BYTES`).
+- `owner_only_filter()`: Pyrogram filter matching updates from the companion bot's `owner_id`.
 
 ## Client Types
 
