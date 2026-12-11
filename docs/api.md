@@ -62,14 +62,20 @@ The SDK defines the types for database access, while FearClient owns the databas
 A module declares the SQLAlchemy declarative model registry by assigning its `DeclarativeBase` subclass to `database_models`:
 
 ```python
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from fearModule import FearClient, Module
 
 
 class DatabaseBase(DeclarativeBase):
     pass
+
+
+class ExampleRecord(DatabaseBase):
+    __tablename__ = "example_records"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    value: Mapped[str]
 
 
 class Example(Module):
@@ -90,8 +96,6 @@ class Example(Module):
         async with self.db.session_factory.begin() as session:
             session.add(ExampleRecord(value=value))
 ```
-
-The example's `ExampleRecord` is a module-defined SQLAlchemy model derived from `DatabaseBase`.
 
 - `Module.database_models` is optional. Modules without persistent data leave it as `None`.
 - `Module.db` is a runtime-injected `ModuleDatabase`; modules must not construct engines or choose database paths themselves.
