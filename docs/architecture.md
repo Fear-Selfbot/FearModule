@@ -26,6 +26,7 @@ src/fearModule/
 ├── __init__.py       Public exports
 ├── client.py         FearClient contract
 ├── command.py        Command metadata and handler grouping
+├── database.py      Module database protocol
 ├── module.py         Base Module class
 ├── types.py          Client types and shared Pydantic/data types
 ├── mixins/           Shared client mixins
@@ -38,18 +39,32 @@ src/fearModule/
 | Component | Responsibility |
 | --- | --- |
 | fearModule | Public types, base classes, interfaces, validation models |
-| FearClient | Telegram client setup, module discovery/loading, handler registration, FUR downloads and installation |
+| FearClient | Telegram client setup, module discovery/loading, handler registration, FUR downloads and installation, database runtime |
 | FUR repository | Versioned ZIP archives, registry, schemas, validation and publication review |
 | Module template | Starter project and reproducible archive build |
 
 ## Design Rules
 
 - Keep interfaces implementation-agnostic where practical.
-- Keep concrete filesystem, network, process, and transaction logic in FearClient.
+- Keep concrete filesystem, network, process, database engine, and transaction logic in FearClient.
 - Do not expose FearClient internals as SDK API without a clear need.
 - Type public methods and preserve the existing Pyrogram/Kurigram integration.
 - Keep `__init__.py` exports explicit and sorted.
 - Update API documentation and tests whenever a public contract changes.
+
+## Database Contract Boundary
+
+The SDK exposes only the module-facing contract:
+
+- `Module.database_models` optionally identifies the module's SQLAlchemy `DeclarativeBase` subclass.
+- `Module.db` is a runtime-injected `ModuleDatabase` protocol.
+- `ModuleDatabase.session_factory` exposes the module-scoped asynchronous SQLAlchemy session factory.
+
+FearClient owns SQLite files, SQLAlchemy engines, connection configuration, schema initialization, migrations, session-factory construction, and disposal. The SDK has no SQLAlchemy runtime dependency and does not create database connections.
+
+SQLAlchemy 2.x is supplied by the FearClient runtime at one centrally pinned version. FUR modules must not install SQLAlchemy in their production dependency environment, directly or transitively: FUR environment paths are added to the shared interpreter's import path, so a private copy could shadow the runtime version and break the SDK/runtime boundary. The FearClient installer must validate the resolved production dependency graph. A module may use SQLAlchemy as a development-only dependency for local type checking; it is excluded from production FUR installation.
+
+This contract does not itself make database access available. FearClient must inject and initialize the database before module handlers run. Until that runtime work is complete, `Module.db` is a declared contract only.
 
 ## Packaging
 
