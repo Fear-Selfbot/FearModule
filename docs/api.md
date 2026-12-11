@@ -5,7 +5,15 @@ The SDK defines the public contracts used by FearClient modules. It is not the a
 ## Public Imports
 
 ```python
-from fearModule import ClientType, Command, FearBot, FearClient, FearUser, Module
+from fearModule import (
+    ClientType,
+    Command,
+    FearBot,
+    FearClient,
+    FearUser,
+    Module,
+    ModuleDatabase,
+)
 ```
 
 These are the symbols exported by `fearModule`.
@@ -46,6 +54,54 @@ Base attributes and helpers:
 - `Module.castBot(pyrogram_client)`: type the client as `FearBot`.
 
 The SDK currently defines synchronous `on_load()` and `on_unload()`. Async lifecycle hooks are not part of the current contract.
+
+## Module Database Contract
+
+The SDK defines the types for database access, while FearClient owns the database runtime and injects a module-scoped `ModuleDatabase` instance into `Module.db`.
+
+A module declares the SQLAlchemy declarative model registry by assigning its `DeclarativeBase` subclass to `database_models`:
+
+```python
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import DeclarativeBase
+
+from fearModule import FearClient, Module
+
+
+class DatabaseBase(DeclarativeBase):
+    pass
+
+
+class Example(Module):
+    database_models = DatabaseBase
+
+    def __init__(self, client: FearClient) -> None:
+        super().__init__(client)
+
+    def on_load(self) -> None:
+        # Keep this synchronous hook for registration only.
+        ...
+
+    def on_unload(self) -> None:
+        # Release module-owned tasks and resources here.
+        ...
+
+    async def save_value(self, value: str) -> None:
+        async with self.db.session_factory.begin() as session:
+            session.add(ExampleRecord(value=value))
+```
+
+The example's `ExampleRecord` is a module-defined SQLAlchemy model derived from `DatabaseBase`.
+
+- `Module.database_models` is optional. Modules without persistent data leave it as `None`.
+- `Module.db` is a runtime-injected `ModuleDatabase`; modules must not construct engines or choose database paths themselves.
+- `ModuleDatabase.session_factory` exposes the module-scoped SQLAlchemy `async_sessionmaker[AsyncSession]`.
+- Use `async with self.db.session_factory() as session` for a session whose transaction is managed explicitly, or `async with self.db.session_factory.begin() as session` for a transaction that commits on success and rolls back on failure.
+- Do not retain sessions across handler invocations. Create a session for each unit of work.
+- The runtime must initialize the database and register the declared metadata before module handlers can use it.
+- The SDK protocol is intentionally implementation-free and does not add SQLAlchemy as a runtime dependency of `fearModule`.
+
+This is the public SDK contract. FearClient runtime injection, SQLite engine management, schema creation, migrations, and async lifecycle integration are separate implementation work and must be completed before modules can use `Module.db` at runtime.
 
 ## Command
 
@@ -104,4 +160,5 @@ These are contracts, not the concrete FUR installer. The implementations live in
 
 - The SDK targets Python >= 3.14 and Pyrogram-compatible Kurigram types.
 - Public API changes can affect every external module. Prefer additive changes and update examples/tests with any contract change.
-- The SDK does not currently provide a module database, permission system, module-to-module dependency resolver, or async lifecycle API.
+- The SDK does not currently provide a permission system, module-to-module dependency resolver, or async lifecycle API.
+- SQLAlchemy 2.x is a FearClient runtime capability, not an SDK runtime dependency. A module may use SQLAlchemy's model and query APIs, but its production dependency set must not install SQLAlchemy or override the runtime's pinned version. The FUR installer must validate this rule, including transitive production dependencies. Modules may place SQLAlchemy in a development-only dependency group for local type checking and development; FearClient's production runtime supplies the actual package.
