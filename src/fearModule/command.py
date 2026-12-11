@@ -3,6 +3,7 @@ from __future__ import annotations
 import functools
 import logging
 import time
+from collections import OrderedDict
 from collections.abc import Callable, Coroutine, Sequence
 from typing import Any, TypeVar, cast
 
@@ -63,6 +64,7 @@ class Command:
         self._subcommands: dict[str, Callable[..., Coroutine[Any, Any, Any]]] = {}
         self._default_subcommand: Callable[..., Coroutine[Any, Any, Any]] | None = None
         self._subcommand_router_registered = False
+        self._subcommand_group: int | None = None
 
     @classmethod
     def user(
@@ -183,7 +185,7 @@ class Command:
         if cooldown <= 0:
             return func
 
-        last_seen: dict[int, float] = {}
+        last_seen: OrderedDict[int, float] = OrderedDict()
 
         @functools.wraps(func)
         async def wrapper(client: Any, update: Any, *args: Any, **kwargs: Any) -> Any:
@@ -191,6 +193,8 @@ class Command:
                 return await func(client, update, *args, **kwargs)
 
             chat = getattr(update, "chat", None)
+            if chat is None:
+                chat = getattr(getattr(update, "message", None), "chat", None)
             chat_id = getattr(chat, "id", None)
             if isinstance(chat_id, int):
                 now = time.monotonic()
@@ -202,7 +206,10 @@ class Command:
                     ]
                     for cid in expired:
                         last_seen.pop(cid, None)
+                    while len(last_seen) >= _MAX_COOLDOWN_CHATS:
+                        last_seen.popitem(last=False)
                 last_seen[chat_id] = now
+                last_seen.move_to_end(chat_id)
 
             return await func(client, update, *args, **kwargs)
 
@@ -261,14 +268,16 @@ class Command:
         me_only: bool = False,
         owner_only: bool = False,
         cooldown: float = 0.0,
-        group: int = 0,
+        group: int | None = None,
     ) -> Callable[[_HandlerFn], _HandlerFn]:
         """Register a subcommand handler dispatched by the first command argument.
 
         Use `name=None` to define the fallback handler when no subcommand matches.
         """
         if not self._subcommand_router_registered:
+            router_group = 0 if group is None else group
             self._subcommand_router_registered = True
+            self._subcommand_group = router_group
 
             async def _dispatch(client: Any, message: Message) -> Any:
                 args = self.args(message)
@@ -278,7 +287,12 @@ class Command:
                     return await target(client, message)
                 return None
 
-            self.add_handler(MessageHandler(_dispatch, self.filter), group=group)
+            self.add_handler(MessageHandler(_dispatch, self.filter), group=router_group)
+        elif group is not None and group != self._subcommand_group:
+            raise ValueError(
+                f"Subcommand group ({group}) conflicts with existing router group "
+                f"({self._subcommand_group}) for command {self.name!r}."
+            )
 
         def decorator(func: _HandlerFn) -> _HandlerFn:
             wrapped = self._wrap_cooldown(func, cooldown)
