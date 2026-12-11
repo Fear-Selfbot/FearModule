@@ -129,7 +129,7 @@ async def handle(client: Client, message: Message) -> None:
 Available decorators on `Command`:
 
 - `@command.on_message(extra_filters=None, *, me_only=False, owner_only=False, cooldown=0.0, group=0)`
-- `@command.subcommand(name=None, *, aliases=(), me_only=False, owner_only=False, cooldown=0.0, group=0)`
+- `@command.subcommand(name=None, *, aliases=(), me_only=False, owner_only=False, cooldown=0.0, group=None)`
 - `@command.on_edited_message(extra_filters=None, *, me_only=False, owner_only=False, group=0)`
 - `@command.on_business_message(extra_filters=None, *, owner_only=False, group=0)`
 - `@command.on_callback(extra_filters=None, *, owner_only=False, group=0)`

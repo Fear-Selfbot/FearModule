@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 from fearModule.module import Module
 
@@ -151,11 +151,12 @@ def load_module_for_test[ModuleT: Module](
 ) -> ModuleT:
     """Instantiate a Module with optional FakeFearClient and run on_load()."""
     fake_client = client if client is not None else FakeFearClient()
-    instance = module_cls(fake_client)
+    instance = module_cls(cast(Any, fake_client))
+    settings_model = getattr(module_cls, "settings_model", None)
     if settings is not None:
         instance.settings = settings
-    elif getattr(module_cls, "settings_model", None) is not None:
-        instance.settings = module_cls.settings_model()  # type: ignore[misc]
+    elif settings_model is not None:
+        instance.settings = settings_model()
     instance.on_load()
     fake_client.loader.modules.append(instance)
     return instance

@@ -29,8 +29,10 @@ def is_self_message(message: Message) -> bool:
 
 
 def _flood_wait_seconds(exc: FloodWait) -> float:
+    if exc.value is None:
+        return 1.0
     try:
-        return max(0.0, float(exc.value))  # type: ignore[arg-type]
+        return max(0.0, float(exc.value))
     except TypeError, ValueError:
         return 1.0
 
@@ -42,11 +44,12 @@ async def _edit_step(
     parse_mode: ParseMode | None = None,
     max_flood_wait: float = 30.0,
 ) -> _EditOutcome:
-    kwargs = {"parse_mode": parse_mode} if parse_mode is not None else {}
-
     for attempt in range(2):
         try:
-            await message.edit(text, **kwargs)
+            if parse_mode is None:
+                await message.edit(text)
+            else:
+                await message.edit(text, parse_mode=parse_mode)
             return "ok"
         except MessageNotModified:
             return "unchanged"
@@ -91,14 +94,18 @@ async def respond(
 ) -> Message | None:
     """Edit own message in-place or reply to another user's message safely."""
     own = is_self_message(message) if is_self is None else is_self
-    kwargs = {"parse_mode": parse_mode} if parse_mode is not None else {}
 
     for attempt in range(2):
         try:
             if own:
-                await message.edit(text, **kwargs)
+                if parse_mode is None:
+                    await message.edit(text)
+                else:
+                    await message.edit(text, parse_mode=parse_mode)
                 return message
-            return await message.reply(text, **kwargs)
+            if parse_mode is None:
+                return await message.reply(text)
+            return await message.reply(text, parse_mode=parse_mode)
         except MessageNotModified:
             return message if own else None
         except FloodWait as exc:
