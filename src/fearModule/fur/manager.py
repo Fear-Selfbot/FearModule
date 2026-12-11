@@ -5,6 +5,7 @@ from fearModule.fur.archive import ModuleArchive
 from fearModule.fur.dependencies import DependencyManager
 from fearModule.fur.downloader import ModuleDownloader
 from fearModule.fur.registry import RegistryClient
+from fearModule.fur.storage import ModuleStorage
 from fearModule.fur.transaction import ModuleTransaction
 from fearModule.types import Package, ProgressCallback
 
@@ -19,6 +20,7 @@ class ModuleManager(ABC):
     archive: ModuleArchive
     dependencies: DependencyManager
     transaction: ModuleTransaction
+    storage: ModuleStorage
 
     @abstractmethod
     async def refresh(self) -> None: ...
