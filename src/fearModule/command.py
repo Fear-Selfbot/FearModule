@@ -4,7 +4,7 @@ import functools
 import logging
 import time
 from collections.abc import Callable, Coroutine, Sequence
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 from pyrogram import filters
 from pyrogram.filters import Filter
@@ -206,7 +206,7 @@ class Command:
 
             return await func(client, update, *args, **kwargs)
 
-        return wrapper  # type: ignore[return-value]
+        return cast(_HandlerFn, wrapper)
 
     def add_handler(self, handler: Handler[Any], group: int = 0) -> None:
         if self.client_type == ClientType.USER:
