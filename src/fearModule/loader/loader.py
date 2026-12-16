@@ -19,8 +19,9 @@ class ModuleLoader(ABC):
     @abstractmethod
     def load_in_client(self, fearClient: FearClient) -> None: ...
 
-    @abstractmethod
-    async def load_in_client_async(self, fearClient: FearClient) -> None: ...
+    async def load_in_client_async(self, fearClient: FearClient) -> None:
+        """Default to sync loading; worker runtimes should override this method."""
+        self.load_in_client(fearClient)
 
     @abstractmethod
     async def unload_all_async(self, fearClient: FearClient) -> None: ...

@@ -158,8 +158,9 @@ general-purpose RPC surface. See [FUR Module Sandboxing](sandboxing.md) for
 runtime requirements and beta limitations.
 
 The public `ModuleLoader` contract includes `load_in_client_async(fearClient)`
-for runtimes that load isolated workers asynchronously. `load_in_client()`
-remains the synchronous entry point for built-in-only module loading.
+for runtimes that load isolated workers asynchronously. Its compatibility
+default delegates to `load_in_client()`; runtimes that support FUR workers must
+override it and must never silently import legacy FUR modules in-process.
 
 ## Command
 

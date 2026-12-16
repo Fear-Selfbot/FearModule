@@ -1,6 +1,6 @@
 [project]
 name = "fearmodule"
-version = "0.8.0b3"
+version = "0.8.0b4"
 description = "Fear Module SDK library"
 readme = "README.md"
 authors = [{ name = "Keva1z", email = "Keva1z@yandex.ru" }]

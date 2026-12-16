@@ -27,3 +27,8 @@ in this pre-release. Existing `Module` / `Command` APIs remain unchanged.
 - Added the asynchronous loader method to the public runtime interface.
 - Declared the SDK's pytest, pytest-asyncio, and Ruff development tools so the
   documented local and CI validation commands work from a clean sync.
+
+## 0.8.0-beta.4
+
+- Made `ModuleLoader.load_in_client_async()` a backwards-compatible default
+  that delegates to synchronous loading; worker runtimes override it.
