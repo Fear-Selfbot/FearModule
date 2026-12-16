@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import Any
-
 import pytest
 
 from fearModule import Module
@@ -17,7 +15,7 @@ class TaskTestModule(Module):
 
 
 def make_module() -> TaskTestModule:
-    return TaskTestModule(client=Any)
+    return TaskTestModule(client=object())
 
 
 def test_create_task_tracks_task_until_completion() -> None:
