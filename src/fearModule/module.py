@@ -69,17 +69,47 @@ class Module(ABC):
         *,
         name: str | None = None,
     ) -> asyncio.Task[_TaskT]:
-        """Track a module-owned background task for safe cancellation on unload."""
-        task = asyncio.create_task(coro, name=name)
+        """Track module-owned asyncio work (not a scheduler) for unload cleanup."""
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            coro.close()
+            raise RuntimeError(
+                "Module.create_task() requires a running event loop; "
+                "call it from an async context."
+            ) from None
+
+        task = loop.create_task(coro, name=name)
         self._tasks.add(task)
-        task.add_done_callback(self._tasks.discard)
+        task.add_done_callback(self._task_done)
         return task
+
+    def _task_done(self, task: asyncio.Task[Any]) -> None:
+        self._tasks.discard(task)
+        if task.cancelled():
+            return
+        exception = task.exception()
+        if exception is not None:
+            self.log.error(
+                "Background task %r in module %s failed",
+                task.get_name(),
+                type(self).name,
+                exc_info=(type(exception), exception, exception.__traceback__),
+            )
 
     def cancel_tasks(self) -> None:
         """Cancel all active background tasks created via create_task()."""
-        for task in list(self._tasks):
+        for task in tuple(self._tasks):
             task.cancel()
-        self._tasks.clear()
+
+    async def cancel_tasks_async(self) -> None:
+        """Cancel and await module-owned tasks, including their async cleanup."""
+        while self._tasks:
+            tasks = tuple(self._tasks)
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+
 
     @staticmethod
     def castUser(client: Client) -> FearUser:
@@ -101,7 +131,7 @@ class Module(ABC):
 
     async def on_unload_async(self) -> None:
         """Optional async shutdown hook invoked by runtimes supporting async lifecycle."""
-        self.cancel_tasks()
+        await self.cancel_tasks_async()
 
     @property
     def header(self) -> str:

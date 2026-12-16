@@ -10,7 +10,9 @@ Read [SDK API](docs/api.md) before changing public interfaces and [SDK architect
 - Use Python >= 3.14, `uv`, and the `uv_build` backend. Keep `uv.lock` current.
 - Preserve the Pyrogram/Kurigram-facing types used by the current API.
 - Do not add package installation, registry storage, or runtime implementation logic to the SDK unless the architecture is deliberately changed.
-- Do not document planned module Database, permissions, or extended async lifecycle APIs as existing features.
+- `Module` supports synchronous `on_load()` / `on_unload()` and optional asynchronous `on_load_async()` / `on_unload_async()` hooks. FearClient provides runtime lifecycle integration.
+- `ModuleDatabase` is a public contract; database engine creation and injection remain FearClient responsibilities and are not yet available.
+- Do not document planned install/update/remove hooks or module permissions as existing features.
 
 ## Validation
 
@@ -18,6 +20,6 @@ Read [SDK API](docs/api.md) before changing public interfaces and [SDK architect
 uv run pytest
 uv run ruff check .
 uv run ruff format --check .
-``
+```
 
 Run relevant checks after changing types or contracts. Do not claim checks passed unless they were run.

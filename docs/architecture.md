@@ -19,6 +19,10 @@ Third-party module
 
 The SDK should not become a second application runtime.
 
+`Module` supports synchronous `on_load()` / `on_unload()` and optional asynchronous
+`on_load_async()` / `on_unload_async()` hooks. FearClient owns runtime invocation.
+Module permissions and install/update/remove hooks are not currently implemented.
+
 ## Package Layout
 
 ```text

@@ -53,7 +53,7 @@ Base attributes and helpers:
 - `Module.castUser(pyrogram_client)`: type the client as `FearUser`.
 - `Module.castBot(pyrogram_client)`: type the client as `FearBot`.
 
-The SDK currently defines synchronous `on_load()` and `on_unload()`. Async lifecycle hooks are not part of the current contract.
+The SDK defines synchronous `on_load()` and `on_unload()` plus optional asynchronous `on_load_async()` and `on_unload_async()` hooks. FearClient is responsible for invoking these hooks as part of its runtime lifecycle.
 
 ## Module Database Contract
 
@@ -148,8 +148,8 @@ Factory constructors & argument helpers:
 
 - `Module.user` / `Module.bot`: typed properties for the runtime clients.
 - `Module.settings_model` / `Module.settings`: optional Pydantic settings model injected by runtimes that support per-module configs.
-- `Module.create_task(coro, *, name=None)` and `Module.cancel_tasks()` (called by default `Module.on_unload()`).
-- `Module.on_load_async()` / `Module.on_unload_async()`: optional async lifecycle hooks.
+- `Module.create_task(coro, *, name=None)` tracks module-owned asyncio background work (not scheduled/periodic work); `Module.cancel_tasks()` requests cancellation synchronously, while `await Module.cancel_tasks_async()` drains tasks and waits for async cleanup.
+- `Module.on_load_async()` / `Module.on_unload_async()`: optional async lifecycle hooks. The default async unload hook drains tracked tasks.
 - `safe_edit(message, text, *, parse_mode=None, max_flood_wait=30.0) -> bool`
 - `respond(message, text, *, parse_mode=None, is_self=None, max_flood_wait=30.0) -> Message | None`
 - `animate_message(message, frames, *, delay=0.35, parse_mode=None, max_flood_wait=30.0) -> Message | None`
