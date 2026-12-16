@@ -110,7 +110,6 @@ class Module(ABC):
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
 
-
     @staticmethod
     def castUser(client: Client) -> FearUser:
         return typeCast(FearUser, client)
