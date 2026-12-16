@@ -47,6 +47,21 @@ src/fearModule/
 | FUR repository | Versioned ZIP archives, registry, schemas, validation and publication review |
 | Module template | Starter project and reproducible archive build |
 
+## Sandboxed FUR Module Boundary
+
+Built-in modules remain trusted code in the FearClient process. FUR modules
+must run in separate restricted workers, with FearClient serving as the trusted
+Telegram broker. The public `SandboxedModule` API in FearModule provides
+serializable updates, declarative commands, and bounded action requests; it
+does not itself create a worker or enforce operating-system isolation.
+
+The current FearClient loader still imports FUR entrypoints in-process. The
+worker supervisor, command broker, container policy, dependency build
+isolation, and migration of FUR activation to the worker API are not yet
+implemented. Do not claim FUR module sandboxing is active until those runtime
+pieces and integration tests are complete. See
+[FUR Module Sandboxing](sandboxing.md).
+
 ## Design Rules
 
 - Keep interfaces implementation-agnostic where practical.

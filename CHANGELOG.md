@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.8.0-beta.1
+
+This pre-release adds the first versioned SDK contract for isolated FUR module
+workers:
+
+- Added `SandboxedModule` and declarative `SandboxCommand` registration.
+- Added strict serializable update, invocation, worker-ready, result, and bounded
+  Telegram action models.
+- Added bounded newline-delimited JSON framing helpers and protocol limits.
+- Documented that FearClient still needs a sandbox supervisor and broker; this
+  SDK release alone does not isolate code.
+
+The worker runtime and migration of the FearClient FUR loader are not included
+in this pre-release. Existing `Module` / `Command` APIs remain unchanged.

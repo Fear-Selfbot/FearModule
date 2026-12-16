@@ -3,6 +3,25 @@ from .command import Command
 from .database import ModuleDatabase
 from .messaging import animate_message, is_self_message, respond, safe_edit
 from .module import Module
+from .sandbox import (
+    MAX_SANDBOX_COMMANDS,
+    MAX_SANDBOX_FRAME_BYTES,
+    SANDBOX_PROTOCOL_VERSION,
+    SandboxAction,
+    SandboxCommand,
+    SandboxCommandSpec,
+    SandboxDeleteMessage,
+    SandboxEditMessageText,
+    SandboxedModule,
+    SandboxInvocation,
+    SandboxMessage,
+    SandboxReplyText,
+    SandboxResult,
+    SandboxUpdate,
+    SandboxWorkerReady,
+    decode_sandbox_frame,
+    encode_sandbox_frame,
+)
 from .types import ClientType, FearBot, FearUser
 from .widgets import (
     WIDGET_MAX_COMPRESSED_BYTES,
@@ -14,6 +33,9 @@ from .widgets import (
 )
 
 __all__ = [
+    "MAX_SANDBOX_COMMANDS",
+    "MAX_SANDBOX_FRAME_BYTES",
+    "SANDBOX_PROTOCOL_VERSION",
     "WIDGET_MAX_COMPRESSED_BYTES",
     "WIDGET_MAX_DATA_BYTES",
     "WIDGET_MAX_RAW_BYTES",
@@ -24,7 +46,21 @@ __all__ = [
     "FearUser",
     "Module",
     "ModuleDatabase",
+    "SandboxAction",
+    "SandboxCommand",
+    "SandboxCommandSpec",
+    "SandboxDeleteMessage",
+    "SandboxEditMessageText",
+    "SandboxInvocation",
+    "SandboxMessage",
+    "SandboxReplyText",
+    "SandboxResult",
+    "SandboxUpdate",
+    "SandboxWorkerReady",
+    "SandboxedModule",
     "animate_message",
+    "decode_sandbox_frame",
+    "encode_sandbox_frame",
     "is_self_message",
     "owner_only_filter",
     "respond",

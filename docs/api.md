@@ -13,6 +13,8 @@ from fearModule import (
     FearUser,
     Module,
     ModuleDatabase,
+    SandboxCommand,
+    SandboxedModule,
 )
 ```
 
@@ -104,6 +106,53 @@ class Example(Module):
 - SQLAlchemy 2.x is an SDK runtime dependency so these public annotations and module model APIs have a consistent supported ORM version. FearClient remains responsible for creating engines, sessions, databases, and migrations.
 
 This is the public SDK contract. FearClient runtime injection, SQLite engine management, schema creation, migrations, and async lifecycle integration are separate implementation work and must be completed before modules can use `Module.db` at runtime.
+
+## Sandboxed Module Contract
+
+The existing `Module` / `Command` API gives callbacks live Pyrogram clients and
+arbitrary handler objects. That API is retained for built-in modules, which are
+trusted application code. It is not a safe process boundary for third-party
+FUR modules.
+
+`SandboxedModule` is the proposed FUR-facing contract for isolated workers. A
+sandboxed module has no FearClient or Telegram client object. It declares
+`SandboxCommand` handlers, which receive immutable, validated `SandboxUpdate`
+data and return a bounded sequence of `SandboxAction` values. Actions are
+requests to the trusted FearClient broker, not direct Telegram access.
+
+```python
+from fearModule import (
+    SandboxCommand,
+    SandboxEditMessageText,
+    SandboxUpdate,
+    SandboxedModule,
+)
+
+
+async def hello(update: SandboxUpdate):
+    who = update.args[0] if update.args else "there"
+    return [SandboxEditMessageText(text=f"Hello, {who}!")]
+
+
+class Example(SandboxedModule):
+    name = "Example"
+
+    def on_load(self) -> None:
+        self.add_commands(SandboxCommand("hello", hello))
+```
+
+Protocol models (`SandboxWorkerReady`, `SandboxInvocation`, `SandboxResult`)
+are strict Pydantic messages. The newline-delimited JSON frame helpers enforce
+a 64 KiB frame limit. The current action set is intentionally small: reply to
+the current chat, edit the current message, and delete the current message.
+FearClient must independently authorize every action against the originating
+invocation and Telegram message ownership.
+
+This SDK contract alone does **not** sandbox code. FearClient must implement
+and enable a restricted worker supervisor and broker before FUR packages can
+use `SandboxedModule`. Until then, installed FUR code still runs in-process
+through the legacy API; treat it as fully trusted. See
+[FUR Module Sandboxing](sandboxing.md) for the target isolation requirements.
 
 ## Command
 
