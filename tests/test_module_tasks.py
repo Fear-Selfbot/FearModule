@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+
 import pytest
 
 from fearModule import Module
@@ -59,7 +60,10 @@ def test_create_task_logs_unhandled_exception(caplog: pytest.LogCaptureFixture) 
             await asyncio.sleep(0)
 
         assert task not in module._tasks
-        assert "Background task 'failing-worker' in module TaskTestModule failed" in caplog.text
+        assert (
+            "Background task 'failing-worker' in module TaskTestModule failed"
+            in caplog.text
+        )
         assert "background failure" in caplog.text
 
     asyncio.run(scenario())
