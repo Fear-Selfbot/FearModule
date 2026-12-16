@@ -114,7 +114,8 @@ arbitrary handler objects. That API is retained for built-in modules, which are
 trusted application code. It is not a safe process boundary for third-party
 FUR modules.
 
-`SandboxedModule` is the proposed FUR-facing contract for isolated workers. A
+`SandboxedModule` is the FUR-facing contract for isolated workers supported by
+the FearClient beta runtime. A
 sandboxed module has no FearClient or Telegram client object. It declares
 `SandboxCommand` handlers, which receive immutable, validated `SandboxUpdate`
 data and return a bounded sequence of `SandboxAction` values. Actions are
@@ -145,14 +146,20 @@ Protocol models (`SandboxWorkerReady`, `SandboxInvocation`, `SandboxResult`)
 are strict Pydantic messages. The newline-delimited JSON frame helpers enforce
 a 64 KiB frame limit. The current action set is intentionally small: reply to
 the current chat, edit the current message, and delete the current message.
-FearClient must independently authorize every action against the originating
-invocation and Telegram message ownership.
+The FearClient broker independently validates actions against the originating
+invocation; edit/delete are permitted only for the current outgoing user
+message. At most four actions are executed per command invocation.
 
-This SDK contract alone does **not** sandbox code. FearClient must implement
-and enable a restricted worker supervisor and broker before FUR packages can
-use `SandboxedModule`. Until then, installed FUR code still runs in-process
-through the legacy API; treat it as fully trusted. See
-[FUR Module Sandboxing](sandboxing.md) for the target isolation requirements.
+The SDK contract alone does **not** sandbox code: the operating-system boundary
+is implemented by the FearClient runtime. Use `SandboxedModule` only with a
+FearClient release that enables its Docker worker supervisor and broker. The
+worker must never receive a Pyrogram client, session files, Docker socket, or
+general-purpose RPC surface. See [FUR Module Sandboxing](sandboxing.md) for
+runtime requirements and beta limitations.
+
+The public `ModuleLoader` contract includes `load_in_client_async(fearClient)`
+for runtimes that load isolated workers asynchronously. `load_in_client()`
+remains the synchronous entry point for built-in-only module loading.
 
 ## Command
 

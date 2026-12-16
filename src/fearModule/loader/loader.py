@@ -20,6 +20,9 @@ class ModuleLoader(ABC):
     def load_in_client(self, fearClient: FearClient) -> None: ...
 
     @abstractmethod
+    async def load_in_client_async(self, fearClient: FearClient) -> None: ...
+
+    @abstractmethod
     async def unload_all_async(self, fearClient: FearClient) -> None: ...
 
     @abstractmethod

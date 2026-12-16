@@ -14,3 +14,8 @@ workers:
 
 The worker runtime and migration of the FearClient FUR loader are not included
 in this pre-release. Existing `Module` / `Command` APIs remain unchanged.
+
+## 0.8.0-beta.2
+
+- Added `ModuleLoader.load_in_client_async()` to the public runtime contract for
+  asynchronous worker startup.
