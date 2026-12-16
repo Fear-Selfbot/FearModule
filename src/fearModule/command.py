@@ -198,7 +198,7 @@ class Command:
             chat_id = getattr(chat, "id", None)
             if isinstance(chat_id, int):
                 now = time.monotonic()
-                if now - last_seen.get(chat_id, 0.0) < cooldown:
+                if chat_id in last_seen and now - last_seen[chat_id] < cooldown:
                     return None
                 if len(last_seen) >= _MAX_COOLDOWN_CHATS:
                     expired = [
