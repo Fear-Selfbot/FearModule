@@ -198,5 +198,5 @@ These are contracts, not the concrete FUR installer. The implementations live in
 
 - The SDK targets Python >= 3.14 and Pyrogram-compatible Kurigram types.
 - Public API changes can affect every external module. Prefer additive changes and update examples/tests with any contract change.
-- The SDK does not currently provide a permission system, module-to-module dependency resolver, or async lifecycle API.
+- The SDK does not currently provide a permission system or module-to-module dependency resolver. Async lifecycle hooks are part of the public `Module` contract; their invocation and runtime integration are owned by FearClient.
 - SQLAlchemy 2.x is a required SDK dependency. Keep its supported version range controlled by the SDK and FearClient release compatibility. FUR modules should not install their own SQLAlchemy copy in production dependency environments: FUR dependency paths are exposed to the shared interpreter, so a private version could shadow the runtime package. The FUR installer must validate direct and transitive dependencies against this policy.
