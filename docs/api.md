@@ -34,11 +34,9 @@ class Example(Module):
     def __init__(self, client: FearClient) -> None:
         super().__init__(client)
 
-    def on_load(self) -> None:
-        ...
+    def on_load(self) -> None: ...
 
-    def on_unload(self) -> None:
-        ...
+    def on_unload(self) -> None: ...
 ```
 
 Base attributes and helpers:
