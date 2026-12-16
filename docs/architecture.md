@@ -52,15 +52,13 @@ src/fearModule/
 Built-in modules remain trusted code in the FearClient process. FUR modules
 must run in separate restricted workers, with FearClient serving as the trusted
 Telegram broker. The public `SandboxedModule` API in FearModule provides
-serializable updates, declarative commands, and bounded action requests; it
-does not itself create a worker or enforce operating-system isolation.
+serializable updates, declarative commands, and bounded action requests. The
+FearClient beta runtime creates workers, applies container restrictions, and
+brokers Telegram operations.
 
-The current FearClient loader still imports FUR entrypoints in-process. The
-worker supervisor, command broker, container policy, dependency build
-isolation, and migration of FUR activation to the worker API are not yet
-implemented. Do not claim FUR module sandboxing is active until those runtime
-pieces and integration tests are complete. See
-[FUR Module Sandboxing](sandboxing.md).
+The runtime skips legacy in-process FUR modules rather than silently executing
+them without isolation. See [FUR Module Sandboxing](sandboxing.md) for the
+worker boundary and limitations.
 
 ## Design Rules
 
