@@ -103,7 +103,7 @@ class Example(Module):
 - The runtime must initialize the database and register the declared metadata before module handlers can use it.
 - SQLAlchemy 2.x is an SDK runtime dependency so these public annotations and module model APIs have a consistent supported ORM version. FearClient remains responsible for creating engines, sessions, databases, and migrations.
 
-This is the public SDK contract. FearClient runtime injection, SQLite engine management, schema creation, migrations, and async lifecycle integration are separate implementation work and must be completed before modules can use `Module.db` at runtime.
+This is the public SDK contract. The SDK does not create database connections. FearClient currently injects the module-scoped session factory, creates the module's SQLite file and missing tables, and invokes async lifecycle hooks. It stores a schema version and metadata fingerprint and rejects schema changes; no migration framework is implemented.
 
 ## Command
 

@@ -66,7 +66,7 @@ The SDK exposes only the module-facing contract:
 
 SQLAlchemy 2.x is a required SDK dependency, with its supported version range controlled by SDK/FearClient release compatibility. This gives SDK consumers a consistent ORM API and makes the public SQLAlchemy type annotations resolvable. The SDK does not create database connections.
 
-FearClient owns SQLite files, SQLAlchemy engines, connection configuration, schema initialization, migrations, session-factory construction, and disposal.
+FearClient owns SQLite files, SQLAlchemy engines, connection configuration, schema initialization, session-factory construction, and disposal. The current runtime stores a schema version and model fingerprint, rejecting changes until a migration framework is implemented.
 
 FUR modules must not install a separate SQLAlchemy copy in their production dependency environment, directly or transitively: FUR environment paths are added to the shared interpreter's import path, so a private copy could shadow the SDK/runtime version and break the integration. The FearClient installer must validate the resolved production dependency graph. SQLAlchemy should be supplied by the compatible FearClient/fearModule runtime installation rather than duplicated inside each module environment.
 

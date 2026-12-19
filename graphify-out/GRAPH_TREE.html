@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FearModule — graphify tree viewer</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f9f9f9;
+      color: #333;
+    }
+    h1 {
+      margin: 20px 0 0 24px;
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #1e3a56;
+    }
+    .controls {
+      margin: 20px 0 15px 24px;
+    }
+    button {
+      margin-right: 10px;
+      padding: 8px 18px;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s ease-in-out;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    button:active {
+      background: #004085;
+    }
+    #tree-container {
+      width: calc(100vw - 48px); /* Adjust for body margin/padding */
+      height: 85vh;
+      overflow: auto;
+      border-radius: 8px;
+      background: #fff;
+      margin-left: 24px;
+      margin-right: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border: 1px solid #ddd;
+    }
+    svg {
+      background: #fff;
+      border-radius: 8px;
+      display: block; /* Important for D3 */
+    }
+    .node circle {
+      stroke-width: 2.5px;
+    }
+    .node text { /* Base style for the <text> container */
+      font: 13px 'Segoe UI', sans-serif;
+      paint-order: stroke fill; /* Ensures text is readable over lines */
+      stroke: #fff; /* White halo */
+      stroke-width: 3px; /* Halo thickness */
+      stroke-linejoin: round;
+      stroke-opacity: 0.85; /* Halo opacity */
+    }
+    .link {
+      fill: none;
+      stroke-opacity: 0.7;
+      stroke-width: 2px;
+    }
+  </style>
+</head>
+<body>
+  <h1>FearModule — Knowledge Graph</h1>
+  <div class="controls">
+    <button onclick="expandAll()">Expand All</button>
+    <button onclick="collapseAll()">Collapse All</button>
+    <button onclick="resetView()">Reset View</button>
+  </div>
+  <div id="tree-container">
+    <svg id="tree-svg" width="6000" height="8000"></svg>
+  </div>
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script>
+    const initialJsonData = {"name":"FearModule","total_count":276,"children":[{"name":".github","total_count":21,"children":[{"name":"workflows","total_count":21,"children":[{"name":"ci.yml","total_count":21,"children":[{"name":"branches","total_count":1,"children":[]},{"name":"cancel-in-progress","total_count":1,"children":[]},{"name":"concurrency","total_count":1,"children":[]},{"name":"contents","total_count":1,"children":[]},{"name":"group","total_count":1,"children":[]},{"name":"jobs","total_count":1,"children":[]},{"name":"name","total_count":1,"children":[]},{"name":"name","total_count":1,"children":[]},{"name":"name","total_count":1,"children":[]},{"name":"on","total_count":1,"children":[]},{"name":"permissions","total_count":1,"children":[]},{"name":"pull_request","total_count":1,"children":[]},{"name":"push","total_count":1,"children":[]},{"name":"python-version","total_count":1,"children":[]},{"name":"run","total_count":1,"children":[]},{"name":"runs-on","total_count":1,"children":[]},{"name":"steps","total_count":1,"children":[]},{"name":"test","total_count":1,"children":[]},{"name":"uses","total_count":1,"children":[]},{"name":"with","total_count":1,"children":[]},{"name":"workflow_dispatch","total_count":1,"children":[]}]}]}]},{"name":"pyproject.toml","total_count":1,"children":[{"name":"fearmodule","total_count":1,"children":[]}]},{"name":"src","total_count":191,"children":[{"name":"fearModule","total_count":191,"children":[{"name":"client.py","total_count":4,"children":[{"name":".clients()","total_count":1,"children":[]},{"name":".restart()","total_count":1,"children":[]},{"name":".setup()","total_count":1,"children":[]},{"name":"FearClient","total_count":1,"children":[]}]},{"name":"command.py","total_count":45,"children":[{"name":".__init__()","total_count":1,"children":[]},{"name":"._combine_command_filter()","total_count":1,"children":[]},{"name":"._with_owner_filter()","total_count":1,"children":[]},{"name":"._wrap_cooldown()","total_count":1,"children":[]},{"name":".add_handler()","total_count":1,"children":[]},{"name":".arg_text()","total_count":1,"children":[]},{"name":".args()","total_count":1,"children":[]},{"name":".bot()","total_count":1,"children":[]},{"name":".filter()","total_count":1,"children":[]},{"name":".info()","total_count":1,"children":[]},{"name":".on_business_message()","total_count":1,"children":[]},{"name":".on_callback()","total_count":1,"children":[]},{"name":".on_edited_message()","total_count":1,"children":[]},{"name":".on_inline()","total_count":1,"children":[]},{"name":".on_message()","total_count":1,"children":[]},{"name":".on_shared_widget()","total_count":1,"children":[]},{"name":".on_widget()","total_count":1,"children":[]},{"name":".secretary()","total_count":1,"children":[]},{"name":".subcommand()","total_count":1,"children":[]},{"name":".user()","total_count":1,"children":[]},{"name":"_dispatch()","total_count":1,"children":[]},{"name":"Command","total_count":1,"children":[]},{"name":"Create a business/secretary command.","total_count":1,"children":[]},{"name":"Create a companion-bot command.","total_count":1,"children":[]},{"name":"Create a user-client command.","total_count":1,"children":[]},{"name":"decorator()","total_count":1,"children":[]},{"name":"decorator()","total_count":1,"children":[]},{"name":"decorator()","total_count":1,"children":[]},{"name":"decorator()","total_count":1,"children":[]},{"name":"decorator()","total_count":1,"children":[]},{"name":"decorator()","total_count":1,"children":[]},{"name":"decorator()","total_count":1,"children":[]},{"name":"decorator()","total_count":1,"children":[]},{"name":"guarded()","total_count":1,"children":[]},{"name":"Register a BusinessMessageHandler matching this command.","total_count":1,"children":[]},{"name":"Register a CallbackQueryHandler on a BOT or SECRETARY command.","total_count":1,"children":[]},{"name":"Register a MessageHandler matching this command and optional filters.","total_count":1,"children":[]},{"name":"Register a SharedWidgetQueryHandler for shared HTML widgets.","total_count":1,"children":[]},{"name":"Register a subcommand handler dispatched by the first command argument. Use\u2026","total_count":1,"children":[]},{"name":"Register a WidgetQueryHandler for HTML widget interactions.","total_count":1,"children":[]},{"name":"Register an EditedMessageHandler matching this command.","total_count":1,"children":[]},{"name":"Register an InlineQueryHandler on a BOT or SECRETARY command.","total_count":1,"children":[]},{"name":"Return command arguments excluding the command token itself.","total_count":1,"children":[]},{"name":"Return raw argument text after the command token.","total_count":1,"children":[]},{"name":"wrapper()","total_count":1,"children":[]}]},{"name":"database.py","total_count":4,"children":[{"name":".session_factory()","total_count":1,"children":[]},{"name":"ModuleDatabase","total_count":1,"children":[]},{"name":"Public database contract injected by the FearClient runtime. The SDK\u2026","total_count":1,"children":[]},{"name":"Return the module-scoped asynchronous SQLAlchemy session factory.","total_count":1,"children":[]}]},{"name":"fur","total_count":44,"children":[{"name":"archive.py","total_count":3,"children":[{"name":".extract()","total_count":1,"children":[]},{"name":".inspect()","total_count":1,"children":[]},{"name":"ModuleArchive","total_count":1,"children":[]}]},{"name":"dependencies.py","total_count":6,"children":[{"name":".get_environment_path()","total_count":1,"children":[]},{"name":".get_python_path()","total_count":1,"children":[]},{"name":".install()","total_count":1,"children":[]},{"name":".is_installed()","total_count":1,"children":[]},{"name":".remove()","total_count":1,"children":[]},{"name":"DependencyManager","total_count":1,"children":[]}]},{"name":"downloader.py","total_count":3,"children":[{"name":".download()","total_count":1,"children":[]},{"name":".download_url()","total_count":1,"children":[]},{"name":"ModuleDownloader","total_count":1,"children":[]}]},{"name":"manager.py","total_count":10,"children":[{"name":".get_installed_version()","total_count":1,"children":[]},{"name":".get_package()","total_count":1,"children":[]},{"name":".install()","total_count":1,"children":[]},{"name":".installed()","total_count":1,"children":[]},{"name":".is_installed()","total_count":1,"children":[]},{"name":".list_packages()","total_count":1,"children":[]},{"name":".refresh()","total_count":1,"children":[]},{"name":".remove()","total_count":1,"children":[]},{"name":".update()","total_count":1,"children":[]},{"name":"ModuleManager","total_count":1,"children":[]}]},{"name":"registry.py","total_count":6,"children":[{"name":".fetch()","total_count":1,"children":[]},{"name":".get_latest_version()","total_count":1,"children":[]},{"name":".get_module()","total_count":1,"children":[]},{"name":".get_versions()","total_count":1,"children":[]},{"name":".list_modules()","total_count":1,"children":[]},{"name":"RegistryClient","total_count":1,"children":[]}]},{"name":"storage.py","total_count":13,"children":[{"name":".activate()","total_count":1,"children":[]},{"name":".deactivate()","total_count":1,"children":[]},{"name":".get_dependency_dir()","total_count":1,"children":[]},{"name":".get_dependency_root()","total_count":1,"children":[]},{"name":".get_installed_version()","total_count":1,"children":[]},{"name":".get_module_dir()","total_count":1,"children":[]},{"name":".installed()","total_count":1,"children":[]},{"name":".is_installed()","total_count":1,"children":[]},{"name":".list_versions()","total_count":1,"children":[]},{"name":".read_manifest()","total_count":1,"children":[]},{"name":".remove_module()","total_count":1,"children":[]},{"name":".remove_module_version()","total_count":1,"children":[]},{"name":"ModuleStorage","total_count":1,"children":[]}]},{"name":"transaction.py","total_count":3,"children":[{"name":".install()","total_count":1,"children":[]},{"name":".update()","total_count":1,"children":[]},{"name":"ModuleTransaction","total_count":1,"children":[]}]}]},{"name":"loader","total_count":6,"children":[{"name":"loader.py","total_count":6,"children":[{"name":".load()","total_count":1,"children":[]},{"name":".load_in_client()","total_count":1,"children":[]},{"name":".run_async_load_hooks()","total_count":1,"children":[]},{"name":".run_async_unload_hooks()","total_count":1,"children":[]},{"name":".unload_all_async()","total_count":1,"children":[]},{"name":"ModuleLoader","total_count":1,"children":[]}]}]},{"name":"messaging.py","total_count":10,"children":[{"name":"_edit_step()","total_count":1,"children":[]},{"name":"_flood_wait_seconds()","total_count":1,"children":[]},{"name":"animate_message()","total_count":1,"children":[]},{"name":"Edit a message safely, handling MessageNotModified and FloodWait.","total_count":1,"children":[]},{"name":"Edit own message in-place or reply to another user's message safely.","total_count":1,"children":[]},{"name":"is_self_message()","total_count":1,"children":[]},{"name":"Render an edit-in-place (or reply-then-edit) frame animation.","total_count":1,"children":[]},{"name":"respond()","total_count":1,"children":[]},{"name":"Return True if the message was sent by the current account.","total_count":1,"children":[]},{"name":"safe_edit()","total_count":1,"children":[]}]},{"name":"mixins","total_count":8,"children":[{"name":"user.py","total_count":8,"children":[{"name":".botname()","total_count":1,"children":[]},{"name":".get_bot_token()","total_count":1,"children":[]},{"name":".message_pool()","total_count":1,"children":[]},{"name":".send_message_wait()","total_count":1,"children":[]},{"name":".send_videonote_wait()","total_count":1,"children":[]},{"name":".send_voice_wait()","total_count":1,"children":[]},{"name":".setup_bot_settings()","total_count":1,"children":[]},{"name":"UserMethods","total_count":1,"children":[]}]}]},{"name":"module.py","total_count":24,"children":[{"name":".__init__()","total_count":1,"children":[]},{"name":"._task_done()","total_count":1,"children":[]},{"name":".add_commands()","total_count":1,"children":[]},{"name":".bot()","total_count":1,"children":[]},{"name":".cancel_tasks()","total_count":1,"children":[]},{"name":".cancel_tasks_async()","total_count":1,"children":[]},{"name":".castBot()","total_count":1,"children":[]},{"name":".castUser()","total_count":1,"children":[]},{"name":".create_task()","total_count":1,"children":[]},{"name":".get_commands()","total_count":1,"children":[]},{"name":".header()","total_count":1,"children":[]},{"name":".on_load()","total_count":1,"children":[]},{"name":".on_load_async()","total_count":1,"children":[]},{"name":".on_unload()","total_count":1,"children":[]},{"name":".on_unload_async()","total_count":1,"children":[]},{"name":".user()","total_count":1,"children":[]},{"name":"Cancel all active background tasks created via create_task().","total_count":1,"children":[]},{"name":"Cancel and await module-owned tasks, including their async cleanup.","total_count":1,"children":[]},{"name":"Module","total_count":1,"children":[]},{"name":"Optional async shutdown hook invoked by runtimes supporting async lifecycle.","total_count":1,"children":[]},{"name":"Optional async startup hook invoked by runtimes supporting async lifecycle.","total_count":1,"children":[]},{"name":"Return the runtime companion FearBot client.","total_count":1,"children":[]},{"name":"Return the runtime FearUser client.","total_count":1,"children":[]},{"name":"Track module-owned asyncio work (not a scheduler) for unload cleanup.","total_count":1,"children":[]}]},{"name":"testing.py","total_count":24,"children":[{"name":".__init__()","total_count":1,"children":[]},{"name":".__init__()","total_count":1,"children":[]},{"name":".__init__()","total_count":1,"children":[]},{"name":".__init__()","total_count":1,"children":[]},{"name":".answer()","total_count":1,"children":[]},{"name":".answer_widget_query()","total_count":1,"children":[]},{"name":".delete()","total_count":1,"children":[]},{"name":".edit()","total_count":1,"children":[]},{"name":".edit_message_widget_data()","total_count":1,"children":[]},{"name":".edit_text()","total_count":1,"children":[]},{"name":".reply()","total_count":1,"children":[]},{"name":".reply_text()","total_count":1,"children":[]},{"name":".restart()","total_count":1,"children":[]},{"name":".send_widget()","total_count":1,"children":[]},{"name":"FakeFearBot","total_count":1,"children":[]},{"name":"FakeFearClient","total_count":1,"children":[]},{"name":"FakeMessage","total_count":1,"children":[]},{"name":"FakeUser","total_count":1,"children":[]},{"name":"In-memory message stub recording edits and replies for module tests.","total_count":1,"children":[]},{"name":"Instantiate a Module with optional FakeFearClient and run on_load().","total_count":1,"children":[]},{"name":"load_module_for_test()","total_count":1,"children":[]},{"name":"Minimal companion-bot stub supporting HTML widgets and answers.","total_count":1,"children":[]},{"name":"Minimal FearClient stub suitable for instantiating Module subclasses.","total_count":1,"children":[]},{"name":"Minimal user-client stub for unit-testing FearClient modules.","total_count":1,"children":[]}]},{"name":"types.py","total_count":15,"children":[{"name":".validate_entrypoint()","total_count":1,"children":[]},{"name":".validate_keywords()","total_count":1,"children":[]},{"name":".validate_modules()","total_count":1,"children":[]},{"name":".validate_optional_fields()","total_count":1,"children":[]},{"name":".validate_versions()","total_count":1,"children":[]},{"name":"_semver_tuple()","total_count":1,"children":[]},{"name":"ClientType","total_count":1,"children":[]},{"name":"FearBot","total_count":1,"children":[]},{"name":"FearUser","total_count":1,"children":[]},{"name":"ModuleEntry","total_count":1,"children":[]},{"name":"ModuleManifest","total_count":1,"children":[]},{"name":"ModuleVersion","total_count":1,"children":[]},{"name":"Package","total_count":1,"children":[]},{"name":"Registry","total_count":1,"children":[]},{"name":"WaitMessage","total_count":1,"children":[]}]},{"name":"widgets.py","total_count":6,"children":[{"name":"Match updates sent by the companion FearBot's owner_id.","total_count":1,"children":[]},{"name":"owner_only_filter()","total_count":1,"children":[]},{"name":"Validate public_data / chat_data payload size (0..1024 UTF-8 bytes).","total_count":1,"children":[]},{"name":"Validate Telegram HTML widget source against Bot API 10.4 / Layer 234 limits.","total_count":1,"children":[]},{"name":"validate_widget_data()","total_count":1,"children":[]},{"name":"validate_widget_html()","total_count":1,"children":[]}]},{"name":"__init__.py","total_count":1,"children":[]}]}]},{"name":"tests","total_count":63,"children":[{"name":"test_command_and_widgets.py","total_count":43,"children":[{"name":"__init__()","total_count":1,"children":[]},{"name":"_eval_filter()","total_count":1,"children":[]},{"name":"_ns()","total_count":1,"children":[]},{"name":"clients()","total_count":1,"children":[]},{"name":"exercise()","total_count":1,"children":[]},{"name":"exercise()","total_count":1,"children":[]},{"name":"exercise()","total_count":1,"children":[]},{"name":"exercise()","total_count":1,"children":[]},{"name":"exercise()","total_count":1,"children":[]},{"name":"fast()","total_count":1,"children":[]},{"name":"noop()","total_count":1,"children":[]},{"name":"noop()","total_count":1,"children":[]},{"name":"on_bad()","total_count":1,"children":[]},{"name":"on_cb()","total_count":1,"children":[]},{"name":"on_default()","total_count":1,"children":[]},{"name":"on_inl()","total_count":1,"children":[]},{"name":"on_load()","total_count":1,"children":[]},{"name":"on_load()","total_count":1,"children":[]},{"name":"on_only()","total_count":1,"children":[]},{"name":"on_owner()","total_count":1,"children":[]},{"name":"on_panel()","total_count":1,"children":[]},{"name":"on_ping()","total_count":1,"children":[]},{"name":"on_ping()","total_count":1,"children":[]},{"name":"on_ping_edit()","total_count":1,"children":[]},{"name":"on_query()","total_count":1,"children":[]},{"name":"on_roll()","total_count":1,"children":[]},{"name":"on_roll2()","total_count":1,"children":[]},{"name":"on_secret()","total_count":1,"children":[]},{"name":"on_sw()","total_count":1,"children":[]},{"name":"on_w()","total_count":1,"children":[]},{"name":"restart()","total_count":1,"children":[]},{"name":"setup()","total_count":1,"children":[]},{"name":"sleeper()","total_count":1,"children":[]},{"name":"test_command_cooldown_and_bounded_lru()","total_count":1,"children":[]},{"name":"test_command_decorators_aliases_and_args()","total_count":1,"children":[]},{"name":"test_manifest_and_registry_validation_boundaries()","total_count":1,"children":[]},{"name":"test_messaging_helpers()","total_count":1,"children":[]},{"name":"test_module_lifecycle_commands_and_tasks()","total_count":1,"children":[]},{"name":"test_owner_only_filter()","total_count":1,"children":[]},{"name":"test_public_all_is_exposed_and_abstract_client_methods()","total_count":1,"children":[]},{"name":"test_subcommand_router_handler_groups_and_testing_kit()","total_count":1,"children":[]},{"name":"test_user_command_rejects_bot_and_business_handlers()","total_count":1,"children":[]},{"name":"test_validate_widget_html_and_data()","total_count":1,"children":[]}]},{"name":"test_module_tasks.py","total_count":20,"children":[{"name":".on_load()","total_count":1,"children":[]},{"name":"make_module()","total_count":1,"children":[]},{"name":"scenario()","total_count":1,"children":[]},{"name":"scenario()","total_count":1,"children":[]},{"name":"scenario()","total_count":1,"children":[]},{"name":"scenario()","total_count":1,"children":[]},{"name":"scenario()","total_count":1,"children":[]},{"name":"TaskTestModule","total_count":1,"children":[]},{"name":"test_cancel_tasks_async_waits_for_task_cleanup()","total_count":1,"children":[]},{"name":"test_create_task_logs_unhandled_exception()","total_count":1,"children":[]},{"name":"test_create_task_tracks_task_until_completion()","total_count":1,"children":[]},{"name":"test_create_task_without_running_loop_closes_coroutine()","total_count":1,"children":[]},{"name":"test_on_unload_async_drains_module_tasks()","total_count":1,"children":[]},{"name":"test_on_unload_requests_synchronous_cancellation()","total_count":1,"children":[]},{"name":"worker()","total_count":1,"children":[]},{"name":"worker()","total_count":1,"children":[]},{"name":"worker()","total_count":1,"children":[]},{"name":"worker()","total_count":1,"children":[]},{"name":"worker()","total_count":1,"children":[]},{"name":"worker()","total_count":1,"children":[]}]}]}]};
+
+    function transformData(jsonData) {
+        // Helper function to recursively build the children structure
+        function processNode(node, parentL1StageName) {
+            let displayName = node.name;
+            // Append total_count if it exists and is not already in the name
+            if (node.total_count !== undefined) {
+                if (!/\(Total Count: \d+\)$/.test(displayName)) {
+                    displayName += ` (Total Count: ${node.total_count})`;
+                }
+            }
+
+            const newNode = { name: displayName };
+
+            if (parentL1StageName === "Root") {
+                 newNode.originalStageName = node.name;
+            } else {
+                newNode.originalStageName = parentL1StageName;
+            }
+
+            if (node.children && node.children.length > 0) {
+                const stageNameToPass = (parentL1StageName === "Root") ? node.name : parentL1StageName;
+                newNode.children = node.children.map(child => processNode(child, stageNameToPass));
+            }
+
+            return newNode;
+        }
+
+        let rootDisplayName = jsonData.name;
+        if (jsonData.total_count !== undefined && !/\(Total Count: \d+\)$/.test(rootDisplayName)) {
+            rootDisplayName += ` (Total Count: ${jsonData.total_count})`;
+        }
+
+        return {
+            name: rootDisplayName,
+            originalStageName: "Root",
+            children: (jsonData.children || []).map(child => processNode(child, "Root"))
+        };
+    }
+
+    const treeData = transformData(initialJsonData);
+
+    // Auto-populated phaseColors: every depth-1 child of the root gets
+    // a stable colour from a bigger palette so all top-level dirs are
+    // distinguishable.
+    const PALETTE = [
+      ["#3498DB","#2980B9","#AED6F1"], ["#2ECC71","#27AE60","#A9DFBF"],
+      ["#E74C3C","#C0392B","#F5B7B1"], ["#9B59B6","#8E44AD","#D7BDE2"],
+      ["#F39C12","#D68910","#FAD7A0"], ["#1ABC9C","#117864","#A2D9CE"],
+      ["#34495E","#1B2631","#ABB2B9"], ["#E67E22","#BA4A00","#F5CBA7"],
+      ["#16A085","#0E6655","#A2D9CE"], ["#D35400","#A04000","#EDBB99"],
+      ["#7F8C8D","#566573","#D5DBDB"], ["#C0392B","#7B241C","#F5B7B1"],
+      ["#2E86C1","#1B4F72","#A9CCE3"], ["#28B463","#196F3D","#A9DFBF"],
+      ["#AF7AC5","#6C3483","#D2B4DE"],
+    ];
+    const phaseColors = { "Root": { fill: "#4A4A4A", stroke: "#333333", collapsedFill: "#6C757D" },
+                          "Default": { fill: "#BDC3C7", stroke: "#95A5A6", collapsedFill: "#ECF0F1" } };
+    (initialJsonData.children || []).forEach((c, i) => {
+      const pal = PALETTE[i % PALETTE.length];
+      phaseColors[c.name] = { fill: pal[0], stroke: pal[1], collapsedFill: pal[2] };
+    });
+
+    const levelSpecificPalettes = {
+      0: { fill: "#4A4A4A", stroke: "#333333", collapsedFill: "#6C757D" },
+      2: { fill: "#6ab04c", stroke: "#508a38", collapsedFill: "#a3d391" },
+      3: { fill: "#f0932b", stroke: "#d0730f", collapsedFill: "#f6c07e" },
+      4: { fill: "#be2edd", stroke: "#a01cb3", collapsedFill: "#e08bf2" },
+      5: { fill: "#00a8ff", stroke: "#007ac1", collapsedFill: "#74d2ff" },
+      6: { fill: "#e55039", stroke: "#c23620", collapsedFill: "#f09a8d" },
+      default: { fill: "#747d8c", stroke: "#57606f", collapsedFill: "#a4b0be" }
+    };
+
+    const svgElement = d3.select("#tree-svg");
+    const initialSvgWidth = +svgElement.attr("width");
+    const initialSvgHeight = +svgElement.attr("height");
+    const margin = { top: 40, right: 120, bottom: 80, left: 450 };
+    let width = initialSvgWidth - margin.left - margin.right;
+    let height = initialSvgHeight - margin.top - margin.bottom;
+    const duration = 500;
+    let nodeCounter = 0;
+    const g = svgElement.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+    const treemap = d3.tree().nodeSize([40, 0]);
+    let rootNode = d3.hierarchy(treeData, d => d.children);
+    rootNode.x0 = 0;
+    rootNode.y0 = 0;
+
+    if (rootNode.children) {
+      rootNode.children.forEach(d_child => {
+        if (d_child.children) { collapseBranch(d_child); }
+      });
+    }
+    updateTree(rootNode);
+
+    function collapseBranch(d) { if (d.children) { d._children = d.children; d._children.forEach(collapseBranch); d.children = null; } }
+    function expandBranch(d) { if (d._children) { d.children = d._children; d._children = null; } if (d.children) { d.children.forEach(expandBranch); } }
+    window.expandAll = () => { expandBranch(rootNode); updateTree(rootNode); };
+    window.collapseAll = () => { if (rootNode.children) { rootNode.children.forEach(collapseBranch); } updateTree(rootNode); };
+    window.resetView = () => { if (rootNode.children) { rootNode.children.forEach(d_child => { if (d_child.children || d_child._children) { collapseBranch(d_child); } }); } if (rootNode._children && !rootNode.children) { rootNode.children = rootNode._children; rootNode._children = null; } updateTree(rootNode); };
+
+    function updateTree(source) {
+      const treeLayoutData = treemap(rootNode);
+      let nodes = treeLayoutData.descendants();
+      let links = treeLayoutData.descendants().slice(1);
+
+      let minX = 0;
+      let maxX = 0;
+      if (nodes.length > 0) {
+        minX = d3.min(nodes, d => d.x);
+        maxX = d3.max(nodes, d => d.x);
+      }
+
+      let neededHeight = Math.max(initialSvgHeight, maxX - minX + margin.top + margin.bottom + 100);
+      svgElement.transition().duration(duration / 2).attr("height", neededHeight);
+      g.transition().duration(duration / 2).attr("transform", `translate(${margin.left},${margin.top - minX + 40})`);
+
+      nodes.forEach(d => { d.y = d.depth * 400; }); // Adjust horizontal separation if needed
+
+      const node = g.selectAll('g.node').data(nodes, d => d.id || (d.id = ++nodeCounter));
+      const nodeEnter = node.enter().append('g')
+        .attr('class', d => "node" + (d.children || d._children ? " node--internal" : " node--leaf") + (d._children ? " _children" : ""))
+        .attr('transform', d => `translate(${source.y0},${source.x0})`)
+        .on('click', (event, d) => { if (d.children) { d._children = d.children; d.children = null; } else if (d._children) { d.children = d._children; d._children = null; } updateTree(d); })
+        .style('cursor', d => (d.children || d._children) ? 'pointer' : 'default');
+
+      nodeEnter.append('circle').attr('r', 1e-6);
+
+      nodeEnter.append('text')
+        .attr('dy', '.35em')
+        .attr('x', d => d.children || d._children ? -14 : 14)
+        .attr('text-anchor', d => d.children || d._children ? 'end' : 'start')
+        .style("fill-opacity", 1e-6)
+        .call(wrapText, 380);
+
+      const nodeUpdate = nodeEnter.merge(node);
+      nodeUpdate.transition().duration(duration)
+        .attr('transform', d => `translate(${d.y},${d.x})`)
+        .attr('class', d => "node" + (d.children ? " node--internal" : " node--leaf") + (d._children ? " node--internal _children" : ""));
+
+      nodeUpdate.select('circle').attr('r', 8.5)
+        .style('fill', d => {
+            let palette;
+            if (d.depth === 0) {
+                palette = levelSpecificPalettes[0];
+            } else if (d.depth === 1) {
+                palette = phaseColors[d.data.originalStageName] || phaseColors.Default;
+            } else {
+                palette = levelSpecificPalettes[d.depth] || levelSpecificPalettes.default;
+            }
+            if (d._children) return palette.collapsedFill;
+            if (d.children) return palette.fill;
+            return "#fff";
+        })
+        .style('stroke', d => {
+            let palette;
+            if (d.depth === 0) {
+                palette = levelSpecificPalettes[0];
+            } else if (d.depth === 1) {
+                palette = phaseColors[d.data.originalStageName] || phaseColors.Default;
+            } else {
+                palette = levelSpecificPalettes[d.depth] || levelSpecificPalettes.default;
+            }
+            return palette.stroke;
+        });
+      nodeUpdate.select('text').style("fill-opacity", 1).call(wrapText, 380);
+
+      const nodeExit = node.exit().transition().duration(duration).attr('transform', d => `translate(${source.y},${source.x})`).remove();
+      nodeExit.select('circle').attr('r', 1e-6);
+      nodeExit.select('text').style('fill-opacity', 1e-6);
+
+      const link = g.selectAll('path.link').data(links, d => d.id);
+      const linkEnter = link.enter().insert('path', "g").attr('class', 'link').attr('d', d => { const o = { x: source.x0, y: source.y0 }; return diagonal(o, o); });
+
+      linkEnter.merge(link).transition().duration(duration).attr('d', d => diagonal(d, d.parent))
+        .style('stroke', d => {
+            const sourceNode = d.parent;
+            if (!sourceNode) return phaseColors.Default.stroke;
+            const l1AncestorName = sourceNode.data.originalStageName;
+            const colorPalette = phaseColors[l1AncestorName] || phaseColors.Default;
+            return colorPalette.stroke;
+        });
+      link.exit().transition().duration(duration).attr('d', d => { const o = { x: source.x, y: source.y }; return diagonal(o, o); }).remove();
+      nodes.forEach(d => { d.x0 = d.x; d.y0 = d.y; });
+    }
+
+    function diagonal(s, d) { return `M ${s.y} ${s.x} C ${(s.y + d.y) / 2} ${s.x}, ${(s.y + d.y) / 2} ${d.x}, ${d.y} ${d.x}`; }
+
+    function wrapText(textElements, maxWidth) {
+        const textPartColors = {
+            name: '#343a40',
+            count: '#0056b3'
+        };
+        const countRegex = /(\s\(Total Count: \d+\))$/;
+
+        textElements.each(function () {
+            const textD3 = d3.select(this);
+            const originalNodeText = textD3.datum().data.name;
+            const x = parseFloat(textD3.attr("x") || 0);
+            const initialDy = textD3.attr("dy");
+            const textAnchor = textD3.attr("text-anchor");
+            const lineHeight = 1.1;
+
+            textD3.text(null);
+
+            let namePart = originalNodeText;
+            let countPartText = "";
+
+            const countMatch = originalNodeText.match(countRegex);
+            if (countMatch && originalNodeText.endsWith(countMatch[0])) {
+                namePart = originalNodeText.substring(0, originalNodeText.length - countMatch[0].length).trim();
+                countPartText = countMatch[0].trim();
+            }
+
+            const tokens = [];
+            namePart.split(/\s+/).filter(Boolean).forEach(word => {
+                tokens.push({ text: word, type: 'name' });
+            });
+            if (countPartText) {
+                tokens.push({ text: countPartText, type: 'count' });
+            }
+
+            if (tokens.length === 0 && originalNodeText) {
+                tokens.push({ text: originalNodeText, type: 'name' });
+            }
+
+            let currentTspan = textD3.append("tspan").attr("x", x).attr("dy", initialDy);
+            if (textAnchor === "end") currentTspan.attr("text-anchor", "end");
+
+            let lineTokens = [];
+
+            for (let i = 0; i < tokens.length; i++) {
+                const tokenObj = tokens[i];
+
+                lineTokens.push(tokenObj);
+                currentTspan.text(lineTokens.map(t => t.text).join(" "));
+
+                if (currentTspan.node().getComputedTextLength() > maxWidth && lineTokens.length > 1) {
+                    lineTokens.pop();
+
+                    currentTspan.text(null);
+                    lineTokens.forEach((prevToken, idx) => {
+                        currentTspan.append("tspan")
+                            .text((idx > 0 ? " " : "") + prevToken.text)
+                            .style("fill", textPartColors[prevToken.type] || textPartColors.name)
+                            .style("font-weight", prevToken.type === 'count' ? "bold" : "normal");
+                    });
+
+                    lineTokens = [tokenObj];
+                    currentTspan = textD3.append("tspan").attr("x", x).attr("dy", lineHeight + "em");
+                    if (textAnchor === "end") currentTspan.attr("text-anchor", "end");
+                }
+            }
+
+            currentTspan.text(null);
+            lineTokens.forEach((token, idx) => {
+                currentTspan.append("tspan")
+                    .text((idx > 0 ? " " : "") + token.text)
+                    .style("fill", textPartColors[token.type] || textPartColors.name)
+                    .style("font-weight", token.type === 'count' ? "bold" : "normal");
+            });
+
+            if (textD3.selectAll("tspan > tspan").empty() && textD3.select("tspan").text().length === 0 && originalNodeText) {
+                let t = textD3.select("tspan");
+                let displayText = originalNodeText;
+                t.text(displayText).style("fill", textPartColors.name);
+                if (t.node() && t.node().getComputedTextLength() > maxWidth && displayText.length > 20) {
+                    let estimatedChars = Math.floor(maxWidth / (t.node().getComputedTextLength()/displayText.length) );
+                    displayText = displayText.substring(0, Math.max(0, estimatedChars - 3)) + "...";
+                    t.text(displayText);
+                }
+            }
+        });
+    }
+  </script>
+</body>
+</html>
